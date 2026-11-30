@@ -1,0 +1,5 @@
+.env
+backups/
+*.dump
+*.log
+.DS_Store

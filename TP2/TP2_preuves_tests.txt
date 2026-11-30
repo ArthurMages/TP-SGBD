@@ -1,0 +1,268 @@
+################ ETAPE 1 ################
+
+===== [nova_admin] Identité =====
+SELECT current_database() AS base, session_user AS compte_connecte, current_user AS role_actif;
+     base      | compte_connecte | role_actif 
+---------------+-----------------+------------
+ nova_services | nova_admin      | nova_admin
+(1 row)
+
+
+===== [nova_admin] Comptage =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+################ ETAPE 6 ################
+
+===== [alice_analyste] Identité Alice =====
+SELECT current_database(), session_user, current_user;
+ current_database |  session_user  |  current_user  
+------------------+----------------+----------------
+ nova_services    | alice_analyste | alice_analyste
+(1 row)
+
+
+===== [nova_app] Identité App =====
+SELECT current_database(), session_user, current_user;
+ current_database | session_user | current_user 
+------------------+--------------+--------------
+ nova_services    | nova_app     | nova_app
+(1 row)
+
+################ ETAPE 7 - ALICE ################
+
+===== [alice_analyste] 12.1 Lecture =====
+SELECT id, nom, email, ville FROM ventes.clients ORDER BY id;
+ id |      nom       |        email        |  ville   
+----+----------------+---------------------+----------
+  1 | Alice Martin   | alice@example.com   | Bordeaux
+  2 | Bob Bernard    | bob@example.com     | Paris
+  3 | Charlie Robert | charlie@example.com | Lyon
+  4 | Diana Petit    | diana@example.com   | Bordeaux
+  5 | Emma Durand    | emma@example.com    | Nantes
+  6 | Farid Moreau   | farid@example.com   | Toulouse
+(6 rows)
+
+
+===== [alice_analyste] 12.2 UPDATE stock =====
+UPDATE ventes.produits SET stock = stock WHERE FALSE;
+ERROR:  permission denied for table produits
+
+===== [alice_analyste] 12.3 INSERT client =====
+INSERT INTO ventes.clients (nom, email, ville) SELECT 'Test Alice', 'test-alice@example.com', 'Bordeaux' WHERE FALSE;
+ERROR:  permission denied for table clients
+
+===== [alice_analyste] 12.4 DELETE commandes =====
+DELETE FROM ventes.commandes WHERE FALSE;
+ERROR:  permission denied for table commandes
+################ ETAPE 8 - APPLICATION ################
+
+===== [nova_app] 13.1 INSERT client puis ROLLBACK =====
+BEGIN;
+BEGIN
+INSERT INTO ventes.clients (nom, email, ville) VALUES ('Client Test TP2', 'client-test-tp2@example.com', 'Bordeaux') RETURNING id, nom, email;
+ id |       nom       |            email            
+----+-----------------+-----------------------------
+ 10 | Client Test TP2 | client-test-tp2@example.com
+(1 row)
+
+INSERT 0 1
+ROLLBACK;
+ROLLBACK
+SELECT * FROM ventes.clients WHERE email = 'client-test-tp2@example.com';
+ id | nom | email | ville | created_at 
+----+-----+-------+-------+------------
+(0 rows)
+
+
+===== [nova_app] 13.2 UPDATE stock puis ROLLBACK =====
+SELECT id, nom, stock FROM ventes.produits WHERE nom = 'Clavier';
+ id |   nom   | stock 
+----+---------+-------
+  1 | Clavier |    40
+(1 row)
+
+BEGIN;
+BEGIN
+UPDATE ventes.produits SET stock = stock + 1 WHERE nom = 'Clavier' RETURNING id, nom, stock;
+ id |   nom   | stock 
+----+---------+-------
+  1 | Clavier |    41
+(1 row)
+
+UPDATE 1
+ROLLBACK;
+ROLLBACK
+SELECT id, nom, stock FROM ventes.produits WHERE nom = 'Clavier';
+ id |   nom   | stock 
+----+---------+-------
+  1 | Clavier |    40
+(1 row)
+
+
+===== [nova_app] 13.3 UPDATE statut =====
+UPDATE ventes.commandes SET statut = statut WHERE FALSE;
+UPDATE 0
+
+===== [nova_app] 13.4 UPDATE prix =====
+UPDATE ventes.produits SET prix = prix WHERE FALSE;
+ERROR:  permission denied for table produits
+
+===== [nova_app] 13.5 DELETE commandes =====
+DELETE FROM ventes.commandes WHERE FALSE;
+ERROR:  permission denied for table commandes
+################ ETAPE 9 - STRUCTURE ################
+
+===== [nova_admin] 14.1 Création table test =====
+CREATE TABLE ventes.tp2_test_suppression (id INTEGER PRIMARY KEY);
+CREATE TABLE
+
+===== [nova_app] 14.2 DROP table admin =====
+DROP TABLE ventes.tp2_test_suppression;
+ERROR:  must be owner of table tp2_test_suppression
+
+===== [nova_app] 14.3 CREATE table =====
+CREATE TABLE ventes.tp2_creation_interdite (id INTEGER);
+ERROR:  permission denied for schema ventes
+LINE 1: CREATE TABLE ventes.tp2_creation_interdite (id INTEGER);
+                     ^
+
+===== [nova_admin] 14.4 Nettoyage =====
+DROP TABLE ventes.tp2_test_suppression;
+DROP TABLE
+################ ETAPE 10 - REVOKE / GRANT ################
+
+===== [nova_admin] REVOKE UPDATE(stock) =====
+REVOKE UPDATE (stock) ON TABLE ventes.produits FROM nova_application;
+REVOKE
+
+===== [nova_app] UPDATE stock après REVOKE =====
+UPDATE ventes.produits SET stock = stock WHERE FALSE;
+ERROR:  permission denied for table produits
+
+===== [nova_admin] GRANT UPDATE(stock) =====
+GRANT UPDATE (stock) ON TABLE ventes.produits TO nova_application;
+GRANT
+
+===== [nova_app] UPDATE stock après GRANT =====
+UPDATE ventes.produits SET stock = stock WHERE FALSE;
+UPDATE 0
+################ ETAPE 11 - PERMISSIONS EFFECTIVES ################
+
+===== [nova_admin] Alice =====
+SELECT has_database_privilege('alice_analyste','nova_services','CONNECT') AS alice_connexion, has_schema_privilege('alice_analyste','ventes','USAGE') AS alice_schema, has_table_privilege('alice_analyste','ventes.clients','SELECT') AS alice_lecture, has_table_privilege('alice_analyste','ventes.clients','INSERT') AS alice_insertion;
+ alice_connexion | alice_schema | alice_lecture | alice_insertion 
+-----------------+--------------+---------------+-----------------
+ t               | t            | t             | f
+(1 row)
+
+
+===== [nova_admin] Application =====
+SELECT has_column_privilege('nova_app','ventes.produits','stock','UPDATE') AS modification_stock, has_column_privilege('nova_app','ventes.produits','prix','UPDATE') AS modification_prix, has_table_privilege('nova_app','ventes.commandes','DELETE') AS suppression_commandes;
+ modification_stock | modification_prix | suppression_commandes 
+--------------------+-------------------+-----------------------
+ t                  | f                 | f
+(1 row)
+
+################ ETAPE 12 - DESACTIVATION ################
+
+===== [nova_admin] NOLOGIN =====
+ALTER ROLE alice_analyste NOLOGIN;
+ALTER ROLE
+
+===== [alice_analyste] Connexion Alice désactivée =====
+psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  role "alice_analyste" is not permitted to log in
+
+===== [nova_admin] Fermeture sessions Alice =====
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'alice_analyste' AND pid <> pg_backend_pid();
+ pg_terminate_backend 
+----------------------
+(0 rows)
+
+
+===== [nova_admin] LOGIN =====
+ALTER ROLE alice_analyste LOGIN;
+ALTER ROLE
+################ VERIF PSQL (section 18) ################
+SELECT current_database(), session_user, current_user;
+ current_database |  session_user  |  current_user  
+------------------+----------------+----------------
+ nova_services    | alice_analyste | alice_analyste
+(1 row)
+
+SELECT COUNT(*) FROM ventes.clients;
+ count 
+-------
+     6
+(1 row)
+
+DELETE FROM ventes.commandes WHERE FALSE;
+ERROR:  permission denied for table commandes
+################ BONUS - DEFAULT PRIVILEGES ################
+
+===== [nova_admin] ALTER DEFAULT PRIVILEGES =====
+ALTER DEFAULT PRIVILEGES FOR ROLE nova_admin IN SCHEMA ventes GRANT SELECT ON TABLES TO nova_lecture;
+ALTER DEFAULT PRIVILEGES
+
+===== [nova_admin] Création tp2_evenements =====
+CREATE TABLE ventes.tp2_evenements (id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, description TEXT NOT NULL); INSERT INTO ventes.tp2_evenements (description) VALUES ('Vérification des permissions par défaut');
+CREATE TABLE
+INSERT 0 1
+
+===== [alice_analyste] Lecture tp2_evenements =====
+SELECT * FROM ventes.tp2_evenements;
+ id |               description               
+----+-----------------------------------------
+  1 | Vérification des permissions par défaut
+(1 row)
+
+
+===== [nova_admin] Nettoyage bonus =====
+DROP TABLE ventes.tp2_evenements; ALTER DEFAULT PRIVILEGES FOR ROLE nova_admin IN SCHEMA ventes REVOKE SELECT ON TABLES FROM nova_lecture;
+DROP TABLE
+ALTER DEFAULT PRIVILEGES
+################ ETAT FINAL ################
+
+===== [nova_admin] Tables ventes =====
+SELECT table_name FROM information_schema.tables WHERE table_schema='ventes' ORDER BY 1;
+   table_name    
+-----------------
+ clients
+ commandes
+ lignes_commande
+ produits
+(4 rows)
+
+
+===== [nova_admin] Rôles =====
+SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname IN ('nova_lecture','nova_application','alice_analyste','nova_app') ORDER BY 1;
+     rolname      | rolcanlogin 
+------------------+-------------
+ alice_analyste   | t
+ nova_app         | t
+ nova_application | f
+ nova_lecture     | f
+(4 rows)
+
+
+===== [nova_admin] Transactions ouvertes =====
+SELECT count(*) AS transactions_ouvertes FROM pg_stat_activity WHERE state LIKE 'idle in transaction%';
+ transactions_ouvertes 
+-----------------------
+                     0
+(1 row)
+
+
+===== [nova_admin] Stock clavier / nb clients =====
+SELECT (SELECT stock FROM ventes.produits WHERE nom='Clavier') AS stock_clavier, (SELECT COUNT(*) FROM ventes.clients) AS nb_clients;
+ stock_clavier | nb_clients 
+---------------+------------
+            40 |          6
+(1 row)
+

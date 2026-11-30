@@ -1,0 +1,410 @@
+
+################ ETAPE 1 - Environnement (2026-11-30 14:41:25) ################
+
+===== Identité =====
+SELECT current_database() AS base, session_user AS compte, version() AS version_postgresql;
+     base      |   compte   |                                                  version_postgresql                                                  
+---------------+------------+----------------------------------------------------------------------------------------------------------------------
+ nova_services | nova_admin | PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+
+################ ETAPE 2 - Table de travail ################
+
+===== Schéma =====
+CREATE SCHEMA atelier_perf;
+CREATE SCHEMA
+
+===== Table =====
+CREATE TABLE atelier_perf.commandes (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, client_id INTEGER NOT NULL, date_commande TIMESTAMP NOT NULL, statut VARCHAR(20) NOT NULL, montant NUMERIC(10, 2) NOT NULL, commentaire TEXT NOT NULL, CONSTRAINT perf_montant_positif CHECK (montant >= 0), CONSTRAINT perf_statut_valide CHECK (statut IN ('en_attente', 'validee', 'expediee')));
+CREATE TABLE
+
+################ ETAPE 3 - 200 000 commandes fictives ################
+
+===== Génération =====
+INSERT INTO atelier_perf.commandes (client_id, date_commande, statut, montant, commentaire) SELECT (g % 1000) + 1, TIMESTAMP '2026-01-01 00:00:00' + (g % 365) * INTERVAL '1 day' + (g % 86400) * INTERVAL '1 second', CASE WHEN g % 3 = 0 THEN 'en_attente' WHEN g % 3 = 1 THEN 'validee' ELSE 'expediee' END, ((g % 50000) + 100)::NUMERIC / 100, repeat('Commande fictive pour le TP. ', 5) FROM generate_series(1, 200000) AS serie(g);
+INSERT 0 200000
+
+===== Vérification =====
+SELECT COUNT(*) AS nombre_commandes, COUNT(DISTINCT client_id) AS nombre_clients FROM atelier_perf.commandes;
+ nombre_commandes | nombre_clients 
+------------------+----------------
+           200000 |           1000
+(1 row)
+
+
+===== Client 42 =====
+SELECT COUNT(*) AS commandes_client_42 FROM atelier_perf.commandes WHERE client_id = 42;
+ commandes_client_42 
+---------------------
+                 200
+(1 row)
+
+
+################ ETAPE 4 - Statistiques et stockage initial ################
+
+===== ANALYZE =====
+ANALYZE atelier_perf.commandes;
+ANALYZE
+
+===== Tailles initiales =====
+SELECT pg_size_pretty(pg_table_size('atelier_perf.commandes')) AS taille_table, pg_size_pretty(pg_indexes_size('atelier_perf.commandes')) AS taille_index, pg_size_pretty(pg_total_relation_size('atelier_perf.commandes')) AS taille_totale;
+ taille_table | taille_index | taille_totale 
+--------------+--------------+---------------
+ 43 MB        | 4408 kB      | 48 MB
+(1 row)
+
+
+===== Index existants =====
+SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'atelier_perf' AND tablename = 'commandes' ORDER BY indexname;
+   indexname    |                                   indexdef                                    
+----------------+-------------------------------------------------------------------------------
+ commandes_pkey | CREATE UNIQUE INDEX commandes_pkey ON atelier_perf.commandes USING btree (id)
+(1 row)
+
+
+################ ETAPE 5 - EXPLAIN vs EXPLAIN ANALYZE ################
+
+===== EXPLAIN (plan estimé) =====
+EXPLAIN SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                 QUERY PLAN                                  
+-----------------------------------------------------------------------------
+ Gather  (cost=1000.00..7617.57 rows=199 width=26)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on commandes  (cost=0.00..6597.67 rows=83 width=26)
+         Filter: (client_id = 42)
+(4 rows)
+
+
+################ ETAPE 6 - Mesure AVANT index (client_id = 42) ################
+
+===== Recherche client - sans index - mesure 1 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..7617.57 rows=199 width=26) (actual time=0.239..13.801 rows=200 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=5556
+   ->  Parallel Seq Scan on commandes  (cost=0.00..6597.67 rows=83 width=26) (actual time=0.135..6.418 rows=67 loops=3)
+         Filter: (client_id = 42)
+         Rows Removed by Filter: 66600
+         Buffers: shared hit=5556
+ Planning:
+   Buffers: shared hit=69
+ Planning Time: 0.238 ms
+ Execution Time: 13.855 ms
+(12 rows)
+
+===== Recherche client - sans index - mesure 2 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..7617.57 rows=199 width=26) (actual time=0.237..16.042 rows=200 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=5556
+   ->  Parallel Seq Scan on commandes  (cost=0.00..6597.67 rows=83 width=26) (actual time=0.014..7.504 rows=67 loops=3)
+         Filter: (client_id = 42)
+         Rows Removed by Filter: 66600
+         Buffers: shared hit=5556
+ Planning:
+   Buffers: shared hit=69
+ Planning Time: 0.229 ms
+ Execution Time: 16.098 ms
+(12 rows)
+
+===== Recherche client - sans index - mesure 3 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..7617.57 rows=199 width=26) (actual time=0.249..13.588 rows=200 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=5556
+   ->  Parallel Seq Scan on commandes  (cost=0.00..6597.67 rows=83 width=26) (actual time=0.024..6.270 rows=67 loops=3)
+         Filter: (client_id = 42)
+         Rows Removed by Filter: 66600
+         Buffers: shared hit=5556
+ Planning:
+   Buffers: shared hit=69
+ Planning Time: 0.340 ms
+ Execution Time: 13.641 ms
+(12 rows)
+
+################ ETAPE 7 - Index simple ################
+
+===== Création =====
+CREATE INDEX idx_perf_commandes_client ON atelier_perf.commandes (client_id);
+CREATE INDEX
+
+===== ANALYZE =====
+ANALYZE atelier_perf.commandes;
+ANALYZE
+
+===== Index présents =====
+SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'atelier_perf' AND tablename = 'commandes' ORDER BY indexname;
+         indexname         |                                         indexdef                                         
+---------------------------+------------------------------------------------------------------------------------------
+ commandes_pkey            | CREATE UNIQUE INDEX commandes_pkey ON atelier_perf.commandes USING btree (id)
+ idx_perf_commandes_client | CREATE INDEX idx_perf_commandes_client ON atelier_perf.commandes USING btree (client_id)
+(2 rows)
+
+
+################ ETAPE 8 - Mesure APRES index simple ################
+
+===== Recherche client - index simple - mesure 1 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on commandes  (cost=5.84..681.89 rows=199 width=26) (actual time=0.035..1.077 rows=200 loops=1)
+   Recheck Cond: (client_id = 42)
+   Heap Blocks: exact=200
+   Buffers: shared hit=203
+   ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.015..0.015 rows=200 loops=1)
+         Index Cond: (client_id = 42)
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=90
+ Planning Time: 0.340 ms
+ Execution Time: 1.124 ms
+(11 rows)
+
+===== Recherche client - index simple - mesure 2 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on commandes  (cost=5.84..681.89 rows=199 width=26) (actual time=0.036..1.074 rows=200 loops=1)
+   Recheck Cond: (client_id = 42)
+   Heap Blocks: exact=200
+   Buffers: shared hit=203
+   ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.016..0.016 rows=200 loops=1)
+         Index Cond: (client_id = 42)
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=90
+ Planning Time: 0.366 ms
+ Execution Time: 1.133 ms
+(11 rows)
+
+===== Recherche client - index simple - mesure 3 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42;
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on commandes  (cost=5.84..681.89 rows=199 width=26) (actual time=0.037..1.102 rows=200 loops=1)
+   Recheck Cond: (client_id = 42)
+   Heap Blocks: exact=200
+   Buffers: shared hit=203
+   ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.016..0.016 rows=200 loops=1)
+         Index Cond: (client_id = 42)
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=90
+ Planning Time: 0.396 ms
+ Execution Time: 1.151 ms
+(11 rows)
+
+################ ETAPE 9.1 - 5 dernières commandes, index simple seul ################
+
+===== Dernières commandes - index simple - mesure 1 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=684.04..684.05 rows=5 width=26) (actual time=1.135..1.136 rows=5 loops=1)
+   Buffers: shared hit=206
+   ->  Sort  (cost=684.04..684.29 rows=101 width=26) (actual time=1.134..1.135 rows=5 loops=1)
+         Sort Key: date_commande DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=206
+         ->  Bitmap Heap Scan on commandes  (cost=5.81..682.36 rows=101 width=26) (actual time=0.039..1.102 rows=101 loops=1)
+               Recheck Cond: (client_id = 42)
+               Filter: (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 99
+               Heap Blocks: exact=200
+               Buffers: shared hit=203
+               ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.013..0.013 rows=200 loops=1)
+                     Index Cond: (client_id = 42)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=116
+ Planning Time: 0.400 ms
+ Execution Time: 1.169 ms
+(19 rows)
+
+===== Dernières commandes - index simple - mesure 2 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=684.04..684.05 rows=5 width=26) (actual time=1.136..1.137 rows=5 loops=1)
+   Buffers: shared hit=206
+   ->  Sort  (cost=684.04..684.29 rows=101 width=26) (actual time=1.135..1.135 rows=5 loops=1)
+         Sort Key: date_commande DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=206
+         ->  Bitmap Heap Scan on commandes  (cost=5.81..682.36 rows=101 width=26) (actual time=0.042..1.102 rows=101 loops=1)
+               Recheck Cond: (client_id = 42)
+               Filter: (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 99
+               Heap Blocks: exact=200
+               Buffers: shared hit=203
+               ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.014..0.014 rows=200 loops=1)
+                     Index Cond: (client_id = 42)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=116
+ Planning Time: 0.323 ms
+ Execution Time: 1.171 ms
+(19 rows)
+
+===== Dernières commandes - index simple - mesure 3 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=684.04..684.05 rows=5 width=26) (actual time=1.198..1.199 rows=5 loops=1)
+   Buffers: shared hit=206
+   ->  Sort  (cost=684.04..684.29 rows=101 width=26) (actual time=1.197..1.198 rows=5 loops=1)
+         Sort Key: date_commande DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=206
+         ->  Bitmap Heap Scan on commandes  (cost=5.81..682.36 rows=101 width=26) (actual time=0.113..1.166 rows=101 loops=1)
+               Recheck Cond: (client_id = 42)
+               Filter: (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 99
+               Heap Blocks: exact=200
+               Buffers: shared hit=203
+               ->  Bitmap Index Scan on idx_perf_commandes_client  (cost=0.00..5.79 rows=199 width=0) (actual time=0.081..0.081 rows=200 loops=1)
+                     Index Cond: (client_id = 42)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=116
+ Planning Time: 0.502 ms
+ Execution Time: 1.231 ms
+(19 rows)
+
+################ ETAPE 9.2 - Index composé ################
+
+===== Création =====
+CREATE INDEX idx_perf_commandes_client_date ON atelier_perf.commandes (client_id, date_commande DESC);
+CREATE INDEX
+
+===== ANALYZE =====
+ANALYZE atelier_perf.commandes;
+ANALYZE
+
+################ ETAPE 9.3 - 5 dernières commandes, index composé ################
+
+===== Dernières commandes - index composé - mesure 1 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..20.72 rows=5 width=26) (actual time=0.024..0.060 rows=5 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using idx_perf_commandes_client_date on commandes  (cost=0.42..406.42 rows=100 width=26) (actual time=0.023..0.058 rows=5 loops=1)
+         Index Cond: ((client_id = 42) AND (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=137
+ Planning Time: 0.326 ms
+ Execution Time: 0.082 ms
+(9 rows)
+
+===== Dernières commandes - index composé - mesure 2 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..20.72 rows=5 width=26) (actual time=0.024..0.059 rows=5 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using idx_perf_commandes_client_date on commandes  (cost=0.42..406.42 rows=100 width=26) (actual time=0.023..0.058 rows=5 loops=1)
+         Index Cond: ((client_id = 42) AND (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=137
+ Planning Time: 0.322 ms
+ Execution Time: 0.081 ms
+(9 rows)
+
+===== Dernières commandes - index composé - mesure 3 =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..20.72 rows=5 width=26) (actual time=0.024..0.059 rows=5 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using idx_perf_commandes_client_date on commandes  (cost=0.42..406.42 rows=100 width=26) (actual time=0.023..0.058 rows=5 loops=1)
+         Index Cond: ((client_id = 42) AND (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=137
+ Planning Time: 0.317 ms
+ Execution Time: 0.080 ms
+(9 rows)
+
+################ ETAPE 10 - Quand un index n'aide pas ################
+
+===== SUM(montant) =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT SUM(montant) FROM atelier_perf.commandes;
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=7597.89..7597.90 rows=1 width=32) (actual time=20.381..21.463 rows=1 loops=1)
+   Buffers: shared hit=5556
+   ->  Gather  (cost=7597.67..7597.88 rows=2 width=32) (actual time=20.375..21.458 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=5556
+         ->  Partial Aggregate  (cost=6597.67..6597.68 rows=1 width=32) (actual time=12.355..12.356 rows=1 loops=3)
+               Buffers: shared hit=5556
+               ->  Parallel Seq Scan on commandes  (cost=0.00..6389.33 rows=83333 width=6) (actual time=0.008..7.974 rows=66667 loops=3)
+                     Buffers: shared hit=5556
+ Planning:
+   Buffers: shared hit=110
+ Planning Time: 0.445 ms
+ Execution Time: 21.521 ms
+(14 rows)
+
+
+################ ETAPE 11 - Coût des index ################
+
+===== Taille de chaque index =====
+SELECT indexrelname AS index_nom, pg_size_pretty(pg_relation_size(indexrelid)) AS taille FROM pg_stat_user_indexes WHERE schemaname = 'atelier_perf' AND relname = 'commandes' ORDER BY pg_relation_size(indexrelid) DESC;
+           index_nom            | taille  
+--------------------------------+---------
+ idx_perf_commandes_client_date | 6184 kB
+ commandes_pkey                 | 4408 kB
+ idx_perf_commandes_client      | 1352 kB
+(3 rows)
+
+
+===== Tailles après index =====
+SELECT pg_size_pretty(pg_table_size('atelier_perf.commandes')) AS taille_table, pg_size_pretty(pg_indexes_size('atelier_perf.commandes')) AS taille_index, pg_size_pretty(pg_total_relation_size('atelier_perf.commandes')) AS taille_totale;
+ taille_table | taille_index | taille_totale 
+--------------+--------------+---------------
+ 43 MB        | 12 MB        | 55 MB
+(1 row)
+
+
+################ ETAPE 12 - Maintenance ################
+
+===== autovacuum =====
+SHOW autovacuum;
+ autovacuum 
+------------
+ on
+(1 row)
+
+
+===== VACUUM =====
+VACUUM (ANALYZE) atelier_perf.commandes;
+VACUUM
+
+################ RECAPITULATIF DES MESURES (Execution Time, ms) ################
+MESURE|Recherche client - sans index|1|13.855
+MESURE|Recherche client - sans index|2|16.098
+MESURE|Recherche client - sans index|3|13.641
+MESURE|Recherche client - index simple|1|1.124
+MESURE|Recherche client - index simple|2|1.133
+MESURE|Recherche client - index simple|3|1.151
+MESURE|Dernières commandes - index simple|1|1.169
+MESURE|Dernières commandes - index simple|2|1.171
+MESURE|Dernières commandes - index simple|3|1.231
+MESURE|Dernières commandes - index composé|1|0.082
+MESURE|Dernières commandes - index composé|2|0.081
+MESURE|Dernières commandes - index composé|3|0.080

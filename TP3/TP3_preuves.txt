@@ -1,0 +1,422 @@
+
+################ ETAPE 2 - Environnement (2026-11-30 14:40:10) ################
+pgadmin : Up 3 days
+postgres : Up 3 days (healthy)
+
+===== [nova_admin @ nova_services] Identité =====
+SELECT current_database() AS base, session_user AS compte, current_user AS role_actif;
+     base      |   compte   | role_actif 
+---------------+------------+------------
+ nova_services | nova_admin | nova_admin
+(1 row)
+
+
+===== [nova_admin @ nova_services] Rôles du TP2 =====
+SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname IN ('nova_admin','alice_analyste','nova_app','nova_lecture','nova_application') ORDER BY rolname;
+     rolname      | rolcanlogin 
+------------------+-------------
+ alice_analyste   | t
+ nova_admin       | t
+ nova_app         | t
+ nova_application | f
+ nova_lecture     | f
+(5 rows)
+
+
+################ ETAPE 3 - Etat de référence (nova_services) ################
+
+===== [nova_admin @ nova_services] Nombre de lignes =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+
+===== [nova_admin @ nova_services] Montant total =====
+SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS montant_total FROM ventes.lignes_commande;
+ montant_total 
+---------------
+        584.00
+(1 row)
+
+
+===== [nova_admin @ nova_services] Montant par commande =====
+SELECT co.id AS commande, cl.nom AS client, COALESCE(SUM(lc.quantite * lc.prix_unitaire), 0) AS montant FROM ventes.commandes AS co JOIN ventes.clients AS cl ON cl.id = co.client_id LEFT JOIN ventes.lignes_commande AS lc ON lc.commande_id = co.id GROUP BY co.id, cl.nom ORDER BY co.id;
+ commande |     client     | montant 
+----------+----------------+---------
+        1 | Alice Martin   |   99.70
+        2 | Bob Bernard    |  189.90
+        3 | Alice Martin   |  114.80
+        4 | Charlie Robert |   79.80
+        5 | Farid Moreau   |   99.80
+(5 rows)
+
+
+################ ETAPE 4 - Sauvegarde ################
+$ grep backups .gitignore
+backups/
+Nom de la sauvegarde : backups/nova_services_20261130_144011.dump
+Début sauvegarde : 2026-11-30 14:40:11
+Sauvegarde créée : backups/nova_services_20261130_144011.dump
+
+################ ETAPE 5 - Vérification du fichier ################
+$ ls -lh backups/nova_services_20261130_144011.dump
+-rw------- 1 vagrant vagrant 11K Nov 30 14:40 backups/nova_services_20261130_144011.dump
+
+$ pg_restore --list < backups/nova_services_20261130_144011.dump
+;
+; Archive created at 2026-11-30 13:40:11 UTC
+;     dbname: nova_services
+;     TOC Entries: 35
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 17.12 (Debian 17.12-1.pgdg13+1)
+;     Dumped by pg_dump version: 17.12 (Debian 17.12-1.pgdg13+1)
+;
+;
+; Selected TOC Entries:
+;
+6; 2615 16390 SCHEMA - ventes nova_admin
+3470; 0 0 ACL - SCHEMA ventes nova_admin
+219; 1259 16392 TABLE ventes clients nova_admin
+3471; 0 0 ACL ventes TABLE clients nova_admin
+218; 1259 16391 SEQUENCE ventes clients_id_seq nova_admin
+223; 1259 16410 TABLE ventes commandes nova_admin
+3472; 0 0 ACL ventes TABLE commandes nova_admin
+3473; 0 0 ACL ventes COLUMN commandes.statut nova_admin
+222; 1259 16409 SEQUENCE ventes commandes_id_seq nova_admin
+224; 1259 16423 TABLE ventes lignes_commande nova_admin
+3474; 0 0 ACL ventes TABLE lignes_commande nova_admin
+221; 1259 16401 TABLE ventes produits nova_admin
+3475; 0 0 ACL ventes TABLE produits nova_admin
+3476; 0 0 ACL ventes COLUMN produits.stock nova_admin
+220; 1259 16400 SEQUENCE ventes produits_id_seq nova_admin
+3457; 0 16392 TABLE DATA ventes clients nova_admin
+3461; 0 16410 TABLE DATA ventes commandes nova_admin
+3462; 0 16423 TABLE DATA ventes lignes_commande nova_admin
+3459; 0 16401 TABLE DATA ventes produits nova_admin
+3477; 0 0 SEQUENCE SET ventes clients_id_seq nova_admin
+3478; 0 0 SEQUENCE SET ventes commandes_id_seq nova_admin
+3479; 0 0 SEQUENCE SET ventes produits_id_seq nova_admin
+3299; 2606 16399 CONSTRAINT ventes clients clients_email_unique nova_admin
+3301; 2606 16397 CONSTRAINT ventes clients clients_pkey nova_admin
+3305; 2606 16417 CONSTRAINT ventes commandes commandes_pkey nova_admin
+3307; 2606 16429 CONSTRAINT ventes lignes_commande lignes_commande_pkey nova_admin
+3303; 2606 16408 CONSTRAINT ventes produits produits_pkey nova_admin
+3308; 2606 16418 FK CONSTRAINT ventes commandes commandes_client_fk nova_admin
+3309; 2606 16430 FK CONSTRAINT ventes lignes_commande lignes_commande_fk nova_admin
+3310; 2606 16435 FK CONSTRAINT ventes lignes_commande lignes_produit_fk nova_admin
+
+$ sha256sum
+68fc2be43af05365ae04975e0637b560138bd00d045099721a4f7f492b623940  backups/nova_services_20261130_144011.dump
+backups/nova_services_20261130_144011.dump: OK
+
+################ ETAPE 6 - Export des rôles (sans mots de passe) ################
+Objets globaux exportés : backups/globals_20261130_144011.sql
+--- Contenu ---
+--
+-- PostgreSQL database cluster dump
+--
+
+\restrict GIPHcsYL5x5P1PpMAuVRb6NCIzzirKzCF7aY52wBfCXQHgr0fZWnb4v4Re4OkyE
+
+SET default_transaction_read_only = off;
+
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+
+--
+-- Roles
+--
+
+CREATE ROLE alice_analyste;
+ALTER ROLE alice_analyste WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB LOGIN NOREPLICATION NOBYPASSRLS;
+CREATE ROLE nova_admin;
+ALTER ROLE nova_admin WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS;
+CREATE ROLE nova_app;
+ALTER ROLE nova_app WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB LOGIN NOREPLICATION NOBYPASSRLS;
+CREATE ROLE nova_application;
+ALTER ROLE nova_application WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB NOLOGIN NOREPLICATION NOBYPASSRLS;
+CREATE ROLE nova_lecture;
+ALTER ROLE nova_lecture WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB NOLOGIN NOREPLICATION NOBYPASSRLS;
+
+--
+-- User Configurations
+--
+
+
+--
+-- Role memberships
+--
+
+GRANT nova_application TO nova_app WITH INHERIT TRUE GRANTED BY nova_admin;
+GRANT nova_lecture TO alice_analyste WITH INHERIT TRUE GRANTED BY nova_admin;
+
+
+
+
+
+
+\unrestrict GIPHcsYL5x5P1PpMAuVRb6NCIzzirKzCF7aY52wBfCXQHgr0fZWnb4v4Re4OkyE
+
+--
+-- PostgreSQL database cluster dump complete
+--
+
+--- Recherche de mots de passe dans l'export ---
+0
+
+################ ETAPE 7 - Copie pour l'incident ################
+
+===== [nova_admin @ postgres] Création nova_services_incident =====
+CREATE DATABASE nova_services_incident WITH OWNER = nova_admin TEMPLATE = template0;
+CREATE DATABASE
+
+===== [nova_admin @ postgres] Accès =====
+REVOKE ALL PRIVILEGES ON DATABASE nova_services_incident FROM PUBLIC;
+REVOKE
+
+===== [nova_admin @ postgres] Accès =====
+GRANT CONNECT ON DATABASE nova_services_incident TO nova_lecture, nova_application;
+GRANT
+
+$ pg_restore --dbname=nova_services_incident --single-transaction --exit-on-error
+Code de retour : 0
+
+===== [nova_admin @ nova_services_incident] Base active =====
+SELECT current_database();
+    current_database    
+------------------------
+ nova_services_incident
+(1 row)
+
+
+===== [nova_admin @ nova_services_incident] Nombre de lignes =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+
+===== [nova_admin @ nova_services_incident] Montant total =====
+SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS montant_total FROM ventes.lignes_commande;
+ montant_total 
+---------------
+        584.00
+(1 row)
+
+
+===== [nova_admin @ nova_services_incident] Montant par commande =====
+SELECT co.id AS commande, cl.nom AS client, COALESCE(SUM(lc.quantite * lc.prix_unitaire), 0) AS montant FROM ventes.commandes AS co JOIN ventes.clients AS cl ON cl.id = co.client_id LEFT JOIN ventes.lignes_commande AS lc ON lc.commande_id = co.id GROUP BY co.id, cl.nom ORDER BY co.id;
+ commande |     client     | montant 
+----------+----------------+---------
+        1 | Alice Martin   |   99.70
+        2 | Bob Bernard    |  189.90
+        3 | Alice Martin   |  114.80
+        4 | Charlie Robert |   79.80
+        5 | Farid Moreau   |   99.80
+(5 rows)
+
+
+################ ETAPE 8 - Donnée ajoutée après la sauvegarde ################
+
+===== [nova_admin @ nova_services_incident] Ajout client =====
+INSERT INTO ventes.clients (nom, email, ville) VALUES ('Client après sauvegarde', 'apres-sauvegarde-tp3@example.com', 'Bordeaux');
+INSERT 0 1
+
+===== [nova_admin @ nova_services_incident] Vérification =====
+SELECT id, nom, email FROM ventes.clients WHERE email = 'apres-sauvegarde-tp3@example.com';
+ id |           nom           |              email               
+----+-------------------------+----------------------------------
+ 11 | Client après sauvegarde | apres-sauvegarde-tp3@example.com
+(1 row)
+
+
+################ ETAPE 9 - Suppression accidentelle ################
+
+===== [nova_admin @ nova_services_incident] Base et compte =====
+SELECT current_database(), current_user;
+    current_database    | current_user 
+------------------------+--------------
+ nova_services_incident | nova_admin
+(1 row)
+
+Heure de l'incident : 2026-11-30 14:40:13
+
+===== [nova_admin @ nova_services_incident] DELETE protégé =====
+DO $tp3$
+BEGIN
+    IF current_database() <> 'nova_services_incident' THEN
+        RAISE EXCEPTION 'Mauvaise base : utiliser nova_services_incident.';
+    END IF;
+    DELETE FROM ventes.lignes_commande;
+END;
+$tp3$;
+DO
+
+===== [nova_admin @ nova_services_incident] Lignes restantes =====
+SELECT COUNT(*) AS lignes_restantes FROM ventes.lignes_commande;
+ lignes_restantes 
+------------------
+                0
+(1 row)
+
+
+===== [nova_admin @ nova_services_incident] Commandes restantes =====
+SELECT COUNT(*) AS commandes_restantes FROM ventes.commandes;
+ commandes_restantes 
+---------------------
+                   5
+(1 row)
+
+
+################ ETAPE 10 - Restauration dans une nouvelle base ################
+
+===== [nova_admin @ postgres] Création nova_services_restauree =====
+CREATE DATABASE nova_services_restauree WITH OWNER = nova_admin TEMPLATE = template0;
+CREATE DATABASE
+
+===== [nova_admin @ postgres] Accès =====
+REVOKE ALL PRIVILEGES ON DATABASE nova_services_restauree FROM PUBLIC;
+REVOKE
+
+===== [nova_admin @ postgres] Accès =====
+GRANT CONNECT ON DATABASE nova_services_restauree TO nova_lecture, nova_application;
+GRANT
+
+$ pg_restore --dbname=nova_services_restauree --clean --if-exists --single-transaction --exit-on-error
+Début restauration : 2026-11-30 14:40:14
+Restauration terminée en 0.15 secondes.
+
+################ ETAPE 11 - Vérification des données restaurées ################
+
+===== [nova_admin @ nova_services_restauree] Base et compte =====
+SELECT current_database(), current_user;
+    current_database     | current_user 
+-------------------------+--------------
+ nova_services_restauree | nova_admin
+(1 row)
+
+
+===== [nova_admin @ nova_services_restauree] Nombre de lignes =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+
+===== [nova_admin @ nova_services_restauree] Montant total =====
+SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS montant_total FROM ventes.lignes_commande;
+ montant_total 
+---------------
+        584.00
+(1 row)
+
+
+===== [nova_admin @ nova_services_restauree] Montant par commande =====
+SELECT co.id AS commande, cl.nom AS client, COALESCE(SUM(lc.quantite * lc.prix_unitaire), 0) AS montant FROM ventes.commandes AS co JOIN ventes.clients AS cl ON cl.id = co.client_id LEFT JOIN ventes.lignes_commande AS lc ON lc.commande_id = co.id GROUP BY co.id, cl.nom ORDER BY co.id;
+ commande |     client     | montant 
+----------+----------------+---------
+        1 | Alice Martin   |   99.70
+        2 | Bob Bernard    |  189.90
+        3 | Alice Martin   |  114.80
+        4 | Charlie Robert |   79.80
+        5 | Farid Moreau   |   99.80
+(5 rows)
+
+
+===== [nova_admin @ nova_services_restauree] Lignes sans commande =====
+SELECT COUNT(*) AS lignes_sans_commande FROM ventes.lignes_commande AS lc LEFT JOIN ventes.commandes AS co ON co.id = lc.commande_id WHERE co.id IS NULL;
+ lignes_sans_commande 
+----------------------
+                    0
+(1 row)
+
+
+===== [nova_admin @ nova_services_restauree] Lignes sans produit =====
+SELECT COUNT(*) AS lignes_sans_produit FROM ventes.lignes_commande AS lc LEFT JOIN ventes.produits AS p ON p.id = lc.produit_id WHERE p.id IS NULL;
+ lignes_sans_produit 
+---------------------
+                   0
+(1 row)
+
+
+===== [nova_admin @ nova_services_restauree] Client ajouté après sauvegarde =====
+SELECT * FROM ventes.clients WHERE email = 'apres-sauvegarde-tp3@example.com';
+ id | nom | email | ville | created_at 
+----+-----+-------+-------+------------
+(0 rows)
+
+
+===== [nova_admin @ nova_services_incident] (comparaison) même client dans la copie incident =====
+SELECT id, nom FROM ventes.clients WHERE email = 'apres-sauvegarde-tp3@example.com';
+ id |           nom           
+----+-------------------------
+ 11 | Client après sauvegarde
+(1 row)
+
+
+===== [nova_admin @ nova_services_restauree] Statistiques =====
+ANALYZE;
+ANALYZE
+
+################ ETAPE 12 - Permissions du TP2 dans la base restaurée ################
+
+===== [nova_admin @ nova_services_restauree] Droits effectifs =====
+SELECT has_table_privilege('alice_analyste','ventes.clients','SELECT') AS alice_lecture, has_table_privilege('alice_analyste','ventes.clients','INSERT') AS alice_insertion, has_column_privilege('nova_app','ventes.produits','stock','UPDATE') AS application_stock, has_column_privilege('nova_app','ventes.produits','prix','UPDATE') AS application_prix;
+ alice_lecture | alice_insertion | application_stock | application_prix 
+---------------+-----------------+-------------------+------------------
+ t             | f               | t                 | f
+(1 row)
+
+
+===== [alice_analyste @ nova_services_restauree] vraie connexion TCP =====
+SELECT current_database(), current_user;
+    current_database     |  current_user  
+-------------------------+----------------
+ nova_services_restauree | alice_analyste
+(1 row)
+
+SELECT COUNT(*) FROM ventes.clients;
+ count 
+-------
+     6
+(1 row)
+
+UPDATE ventes.produits SET stock = stock + 1 WHERE nom = 'Clavier';
+ERROR:  permission denied for table produits
+
+################ FIN DES VERIFICATIONS (2026-11-30 14:40:16) ################
+
+===== [nova_admin @ nova_services] Base de référence intacte =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+Sauvegarde utilisée : backups/nova_services_20261130_144011.dump
+Heure de l'incident : 2026-11-30 14:40:13
+Fin des vérifications : 2026-11-30 14:40:16
+total 20
+-rw------- 1 vagrant vagrant  1247 Nov 30 14:40 globals_20261130_144011.sql
+-rw------- 1 vagrant vagrant 11227 Nov 30 14:40 nova_services_20261130_144011.dump
+-rw------- 1 vagrant vagrant   109 Nov 30 14:40 nova_services_20261130_144011.dump.sha256

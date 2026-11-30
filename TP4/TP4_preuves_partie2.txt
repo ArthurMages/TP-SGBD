@@ -1,0 +1,173 @@
+
+################ ETAPE 13 - Nouveau volume (2026-11-30 14:42:33) ################
+$ grep -n tablespace compose.yaml
+12:      - postgres_tablespace:/var/lib/postgresql/tablespaces/atelier
+39:  postgres_tablespace:
+$ docker compose up -d
+ Volume nova-services-db_postgres_tablespace  Creating
+ Volume nova-services-db_postgres_tablespace  Created
+ Container nova-services-db-postgres-1  Recreate
+ Container nova-services-db-postgres-1  Recreated
+ Container nova-services-db-pgadmin-1  Running
+ Container nova-services-db-postgres-1  Starting
+ Container nova-services-db-postgres-1  Started
+ Container nova-services-db-postgres-1  Waiting
+ Container nova-services-db-postgres-1  Healthy
+Attente de l'état healthy...
+$ docker compose ps
+pgadmin : Up 3 days
+postgres : Up 5 seconds (healthy)
+$ docker volume ls
+local     nova-services-db_pgadmin_data
+local     nova-services-db_postgres_data
+local     nova-services-db_postgres_tablespace
+$ ls -ld /var/lib/postgresql/tablespaces/atelier
+drwx------ 2 postgres postgres 4096 Nov 30 13:42 /var/lib/postgresql/tablespaces/atelier
+
+===== Données toujours présentes après recréation =====
+SELECT COUNT(*) FROM atelier_perf.commandes;
+ count  
+--------
+ 200000
+(1 row)
+
+
+################ ETAPE 14 - Création du tablespace ################
+
+===== CREATE TABLESPACE =====
+CREATE TABLESPACE tp4_stockage OWNER nova_admin LOCATION '/var/lib/postgresql/tablespaces/atelier';
+CREATE TABLESPACE
+
+===== Vérification =====
+SELECT spcname AS tablespace, pg_tablespace_location(oid) AS emplacement FROM pg_tablespace WHERE spcname = 'tp4_stockage';
+  tablespace  |               emplacement               
+--------------+-----------------------------------------
+ tp4_stockage | /var/lib/postgresql/tablespaces/atelier
+(1 row)
+
+
+################ ETAPE 15 - Déplacement de l'index composé puis de la table ################
+
+===== ALTER INDEX =====
+ALTER INDEX atelier_perf.idx_perf_commandes_client_date SET TABLESPACE tp4_stockage;
+ALTER INDEX
+
+===== Emplacement de l'index =====
+SELECT c.relname AS objet, t.spcname AS tablespace, pg_relation_filepath(c.oid) AS chemin_relatif FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace LEFT JOIN pg_tablespace AS t ON t.oid = c.reltablespace WHERE n.nspname = 'atelier_perf' AND c.relname = 'idx_perf_commandes_client_date';
+             objet              |  tablespace  |               chemin_relatif                
+--------------------------------+--------------+---------------------------------------------
+ idx_perf_commandes_client_date | tp4_stockage | pg_tblspc/16584/PG_17_202406281/16389/16585
+(1 row)
+
+
+===== ALTER TABLE =====
+ALTER TABLE atelier_perf.commandes SET TABLESPACE tp4_stockage;
+ALTER TABLE
+
+===== Emplacement de tous les objets =====
+SELECT c.relname AS objet, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'i' THEN 'index' END AS type_objet, t.spcname AS tablespace_effectif FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace JOIN pg_database AS d ON d.datname = current_database() JOIN pg_tablespace AS t ON t.oid = CASE WHEN c.reltablespace = 0 THEN d.dattablespace ELSE c.reltablespace END WHERE n.nspname = 'atelier_perf' AND c.relkind IN ('r', 'i') ORDER BY type_objet, objet;
+             objet              | type_objet | tablespace_effectif 
+--------------------------------+------------+---------------------
+ commandes_pkey                 | index      | pg_default
+ idx_perf_commandes_client      | index      | pg_default
+ idx_perf_commandes_client_date | index      | tp4_stockage
+ commandes                      | table      | tp4_stockage
+(4 rows)
+
+$ du -sh /var/lib/postgresql/tablespaces/atelier
+50M	/var/lib/postgresql/tablespaces/atelier
+
+################ ETAPE 16 - Vérifications après déplacement ################
+
+===== Total =====
+SELECT COUNT(*) FROM atelier_perf.commandes;
+ count  
+--------
+ 200000
+(1 row)
+
+
+===== Client 42 =====
+SELECT COUNT(*) FROM atelier_perf.commandes WHERE client_id = 42;
+ count 
+-------
+   200
+(1 row)
+
+
+===== Requête optimisée =====
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, client_id, date_commande, montant FROM atelier_perf.commandes WHERE client_id = 42 AND date_commande >= TIMESTAMP '2026-07-01' ORDER BY date_commande DESC LIMIT 5;
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..20.72 rows=5 width=26) (actual time=0.018..0.022 rows=5 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using idx_perf_commandes_client_date on commandes  (cost=0.42..406.42 rows=100 width=26) (actual time=0.017..0.020 rows=5 loops=1)
+         Index Cond: ((client_id = 42) AND (date_commande >= '2026-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=139
+ Planning Time: 0.408 ms
+ Execution Time: 0.044 ms
+(9 rows)
+
+
+################ ETAPE 17 - Retour au stockage initial ################
+
+===== Table -> pg_default =====
+ALTER TABLE atelier_perf.commandes SET TABLESPACE pg_default;
+ALTER TABLE
+
+===== Index -> pg_default =====
+ALTER INDEX atelier_perf.idx_perf_commandes_client_date SET TABLESPACE pg_default;
+ALTER INDEX
+
+===== Emplacement de tous les objets =====
+SELECT c.relname AS objet, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'i' THEN 'index' END AS type_objet, t.spcname AS tablespace_effectif FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace JOIN pg_database AS d ON d.datname = current_database() JOIN pg_tablespace AS t ON t.oid = CASE WHEN c.reltablespace = 0 THEN d.dattablespace ELSE c.reltablespace END WHERE n.nspname = 'atelier_perf' AND c.relkind IN ('r', 'i') ORDER BY type_objet, objet;
+             objet              | type_objet | tablespace_effectif 
+--------------------------------+------------+---------------------
+ commandes_pkey                 | index      | pg_default
+ idx_perf_commandes_client      | index      | pg_default
+ idx_perf_commandes_client_date | index      | pg_default
+ commandes                      | table      | pg_default
+(4 rows)
+
+
+===== DROP TABLESPACE =====
+DROP TABLESPACE tp4_stockage;
+DROP TABLESPACE
+
+===== Vérification (aucune ligne attendue) =====
+SELECT spcname FROM pg_tablespace WHERE spcname = 'tp4_stockage';
+ spcname 
+---------
+(0 rows)
+
+
+################ ETAT FINAL (2026-11-30 14:42:43) ################
+
+===== atelier_perf conservé =====
+SELECT COUNT(*) AS commandes, COUNT(DISTINCT client_id) AS clients FROM atelier_perf.commandes;
+ commandes | clients 
+-----------+---------
+    200000 |    1000
+(1 row)
+
+
+===== Index conservés =====
+SELECT indexname FROM pg_indexes WHERE schemaname = 'atelier_perf' ORDER BY 1;
+           indexname            
+--------------------------------
+ commandes_pkey
+ idx_perf_commandes_client
+ idx_perf_commandes_client_date
+(3 rows)
+
+
+===== Schéma ventes intact =====
+SELECT 'clients' AS t, COUNT(*) FROM ventes.clients UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+        t        | count 
+-----------------+-------
+ clients         |     6
+ lignes_commande |     7
+(2 rows)
+

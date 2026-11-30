@@ -1,0 +1,15 @@
+# Liste blanche : on ne publie que les rendus des TP
+/*
+!/.gitignore
+!/README.md
+!/TP1/
+!/TP2/
+!/TP3/
+!/TP4/
+
+# Jamais de secrets ni de sauvegardes
+.env
+backups/
+*.dump
+*.backup
+*.log
