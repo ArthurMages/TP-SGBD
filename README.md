@@ -8,6 +8,7 @@ Base PostgreSQL 17 « Nova Services » sous Docker (PostgreSQL + pgAdmin).
 | `TP2/` | Sécuriser les accès : rôles, GRANT/REVOKE, tests avec de vrais comptes |
 | `TP3/` | Sauvegarder, restaurer et préparer la reprise (pg_dump / pg_restore) |
 | `TP4/` | Optimiser les requêtes (EXPLAIN, index) et organiser le stockage (tablespace) |
+| `TP5/` | Superviser PostgreSQL et traiter un incident (pg_stat_activity, blocage, alertes) |
 
-Chaque dossier contient le compte rendu en PDF (`TPn_rendu.pdf`) avec les résultats et les réponses aux questions. Le dossier TP1 contient aussi le `compose.yaml` et les scripts SQL ; les dossiers TP2 à TP4 contiennent les scripts et commandes utilisés ainsi que les sorties brutes des tests (`.txt`).
+Chaque dossier contient le compte rendu en PDF (`TPn_rendu.pdf`) avec les résultats et les réponses aux questions. Le dossier TP1 contient aussi le `compose.yaml` et les scripts SQL ; les dossiers TP2 à TP5 contiennent les scripts et commandes utilisés ainsi que les sorties brutes des tests (`.txt`).
 Aucun mot de passe, fichier `.env` ni sauvegarde n'est publié.

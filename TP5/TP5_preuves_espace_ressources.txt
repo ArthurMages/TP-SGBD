@@ -1,0 +1,23 @@
+$ date
+2026-12-03 10:49:38 UTC
+
+$ docker compose exec postgres df -h /var/lib/postgresql/data
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   31G  8.2G   21G  29% /var/lib/postgresql/data
+
+$ docker stats --no-stream
+CONTAINER ID   NAME                          CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O         PIDS
+ce95f09e7520   nova-services-db-pgadmin-1    1.46%     247.1MiB / 1.918GiB   12.58%    7.18MB / 8.1MB   4.71MB / 143MB    10
+46cd26d46d7c   nova-services-db-postgres-1   0.00%     64.29MiB / 1.918GiB   3.27%     1.84MB / 623kB   6.25MB / 2.07MB   19
+
+--- contrôle final du stock (nova_admin) ---
+ id |   nom   | stock 
+----+---------+-------
+  1 | Clavier |    40
+(1 row)
+
+ transactions_ouvertes 
+-----------------------
+                     0
+(1 row)
+

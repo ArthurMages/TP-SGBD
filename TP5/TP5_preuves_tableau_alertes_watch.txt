@@ -1,0 +1,1399 @@
+ current_database | current_user | pg_backend_pid 
+------------------+--------------+----------------
+ nova_services    | nova_monitor |           5189
+(1 row)
+
+Pager usage is off.
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:40:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:41:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:42:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:43:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:44:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:44:50 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:44:55 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:00 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:05 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:10 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:15 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:20 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:25 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:30 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:45:35 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:45:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:45:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:45:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:45:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:46:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:46:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:10 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:15 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:20 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:25 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:30 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:35 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:40 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:45 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:50 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:46:55 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:47:00 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:47:05 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:47:10 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:47:15 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+       Thu 03 Dec 2026 10:47:20 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      1 | ALERTE
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      1 | ALERTE
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:47:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+       Thu 03 Dec 2026 10:48:20 AM UTC (every 5s)
+
+              indicateur              | nombre |  etat  
+--------------------------------------+--------+--------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      1 | ALERTE
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:48:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:49:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:50:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:51:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:45 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:50 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:52:55 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:00 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:05 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:10 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:15 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:20 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:25 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:30 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:35 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+
+      Thu 03 Dec 2026 10:53:40 AM UTC (every 5s)
+
+              indicateur              | nombre | etat 
+--------------------------------------+--------+------
+ Requetes actives > 10 secondes       |      0 | OK
+ Sessions bloquees                    |      0 | OK
+ Transactions inactives > 30 secondes |      0 | OK
+(3 rows)
+

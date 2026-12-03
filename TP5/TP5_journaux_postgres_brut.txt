@@ -1,0 +1,26 @@
+postgres-1  | 2026-12-03 10:37:24.520 UTC [4017] FATAL:  terminating connection due to administrator command
+postgres-1  | 2026-12-03 10:37:24.520 UTC [4281] FATAL:  terminating connection due to administrator command
+postgres-1  | 2026-12-03 10:37:24.524 UTC [4018] FATAL:  terminating connection due to administrator command
+postgres-1  | 2026-12-03 10:37:24.525 UTC [3903] FATAL:  terminating connection due to administrator command
+postgres-1  | 2026-12-03 10:37:24.526 UTC [3904] FATAL:  terminating connection due to administrator command
+postgres-1  | 2026-12-03 10:37:49.853 UTC [4831] FATAL:  password authentication failed for user "nova_app"
+postgres-1  | 2026-12-03 10:37:49.853 UTC [4831] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+postgres-1  | 2026-12-03 10:39:31.720 UTC [5007] FATAL:  password authentication failed for user "nova_app"
+postgres-1  | 2026-12-03 10:39:31.720 UTC [5007] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+postgres-1  | 2026-12-03 10:40:44.903 UTC [5165] FATAL:  password authentication failed for user "nova_monitor"
+postgres-1  | 2026-12-03 10:40:44.903 UTC [5165] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+postgres-1  | 2026-12-03 10:42:25.903 UTC [5346] FATAL:  password authentication failed for user "nova_app"
+postgres-1  | 2026-12-03 10:42:25.903 UTC [5346] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+postgres-1  | 2026-12-03 10:43:16.103 UTC [5437] FATAL:  password authentication failed for user "nova_monitor"
+postgres-1  | 2026-12-03 10:43:16.103 UTC [5437] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+postgres-1  | 2026-12-03 10:47:46.363 UTC [28] LOG:  checkpoint starting: time
+postgres-1  | 2026-12-03 10:47:46.476 UTC [28] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.104 s, sync=0.003 s, total=0.114 s; sync files=2, longest=0.002 s, average=0.002 s; distance=1 kB, estimate=4 kB; lsn=0/CA70790, redo lsn=0/CA70738
+postgres-1  | 2026-12-03 10:48:22.491 UTC [5364] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-03 10:48:22.491 UTC [5364] CONTEXT:  while updating tuple (0,1) in relation "produits"
+postgres-1  | 2026-12-03 10:48:22.491 UTC [5364] STATEMENT:  BEGIN;
+postgres-1  | 	
+postgres-1  | 	UPDATE ventes.produits
+postgres-1  | 	SET stock = stock + 1
+postgres-1  | 	WHERE nom = 'Clavier';
+postgres-1  | 2026-12-03 10:49:13.292 UTC [5018] WARNING:  there is no transaction in progress
+postgres-1  | 2026-12-03 10:49:19.589 UTC [5364] WARNING:  there is no transaction in progress

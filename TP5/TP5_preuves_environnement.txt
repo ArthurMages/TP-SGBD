@@ -1,0 +1,39 @@
+$ date
+2026-12-03 10:40:30 UTC
+
+$ docker compose ps
+NAME                          IMAGE              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+nova-services-db-pgadmin-1    dpage/pgadmin4:9   "/entrypoint.sh"         pgadmin    49 minutes ago   Up 47 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1   postgres:17        "docker-entrypoint.s…"   postgres   2 days ago       Up 47 minutes (healthy)   5432/tcp
+
+--- nova_admin ---
+ current_database | current_user 
+------------------+--------------
+ nova_services    | nova_admin
+(1 row)
+
+ id |   nom   | stock 
+----+---------+-------
+  1 | Clavier |    40
+(1 row)
+
+ application_autorisee 
+-----------------------
+ t
+(1 row)
+
+       List of roles
+  Role name   | Attributes 
+--------------+------------
+ nova_monitor | 
+
+    membre    |    role    
+--------------+------------
+ nova_monitor | pg_monitor
+(1 row)
+
+ connect_ok | lecture_produits 
+------------+------------------
+ t          | f
+(1 row)
+

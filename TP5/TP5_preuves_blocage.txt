@@ -1,0 +1,30 @@
+-[ RECORD 1 ]--------+-------------------------------------------------------------------------------------------------------------------
+heure                | 10:47:14
+pid                  | 5018
+usename              | nova_app
+application_name     | tp5_session_a
+state                | idle in transaction
+wait_event_type      | Client
+wait_event           | ClientRead
+sessions_bloquantes  | {}
+age_transaction      | 00:01:18.653032
+age_derniere_requete | 00:01:18.566005
+requete              | SELECT oid, pg_catalog.format_type(oid, NULL) AS typname FROM pg_catalog.pg_type WHERE oid = ANY($1) ORDER BY oid;
+-[ RECORD 2 ]--------+-------------------------------------------------------------------------------------------------------------------
+heure                | 10:47:14
+pid                  | 5364
+usename              | nova_app
+application_name     | tp5_session_b
+state                | active
+wait_event_type      | Lock
+wait_event           | transactionid
+sessions_bloquantes  | {5018}
+age_transaction      | 00:01:05.547252
+age_derniere_requete | 00:01:05.547259
+requete              | BEGIN;                                                                                                            +
+                     |                                                                                                                   +
+                     | UPDATE ventes.produits                                                                                            +
+                     | SET stock = stock + 1                                                                                             +
+                     | WHERE nom = 'Clavier'                                                                                             +
+                     | RETURNING id, nom, stock;
+
