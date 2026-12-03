@@ -1,0 +1,100 @@
+pgadmin Up 6 days
+postgres Up 2 days (healthy)
+Date : 2026-12-03 08:31:41
+
+################ ALICE ################
+
+===== [alice_analyste] Identité =====
+SELECT current_database(), session_user, current_user;
+ current_database |  session_user  |  current_user  
+------------------+----------------+----------------
+ nova_services    | alice_analyste | alice_analyste
+(1 row)
+
+
+===== [alice_analyste] Ajouter une commande =====
+INSERT INTO ventes.commandes (client_id, statut) SELECT 1, 'en_attente' WHERE FALSE;
+ERROR:  permission denied for table commandes
+
+===== [alice_analyste] Ajouter une ligne de commande =====
+INSERT INTO ventes.lignes_commande (commande_id, produit_id, quantite, prix_unitaire) SELECT 1, 1, 1, 49.90 WHERE FALSE;
+ERROR:  permission denied for table lignes_commande
+
+===== [alice_analyste] Modifier le statut d'une commande =====
+UPDATE ventes.commandes SET statut = statut WHERE FALSE;
+ERROR:  permission denied for table commandes
+
+===== [alice_analyste] Modifier le prix d'un produit =====
+UPDATE ventes.produits SET prix = prix WHERE FALSE;
+ERROR:  permission denied for table produits
+
+===== [alice_analyste] Créer une table dans ventes =====
+CREATE TABLE ventes.tp2_creation_interdite (id INTEGER);
+ERROR:  permission denied for schema ventes
+LINE 1: CREATE TABLE ventes.tp2_creation_interdite (id INTEGER);
+                     ^
+
+===== [nova_admin] Création de la table de test =====
+CREATE TABLE ventes.tp2_test_suppression (id INTEGER PRIMARY KEY);
+CREATE TABLE
+
+===== [alice_analyste] Supprimer une table de l'administrateur =====
+DROP TABLE ventes.tp2_test_suppression;
+ERROR:  must be owner of table tp2_test_suppression
+
+===== [nova_admin] Nettoyage =====
+DROP TABLE ventes.tp2_test_suppression;
+DROP TABLE
+
+################ APPLICATION ################
+
+===== [nova_app] Ajouter une commande et sa ligne, puis ROLLBACK =====
+SELECT session_user;
+ session_user 
+--------------
+ nova_app
+(1 row)
+
+BEGIN;
+BEGIN
+INSERT INTO ventes.commandes (client_id, statut) VALUES (1, 'en_attente') RETURNING id, client_id, statut;
+ id | client_id |   statut   
+----+-----------+------------
+  8 |         1 | en_attente
+(1 row)
+
+INSERT 0 1
+INSERT INTO ventes.lignes_commande (commande_id, produit_id, quantite, prix_unitaire)
+SELECT MAX(id), 1, 1, 49.90 FROM ventes.commandes RETURNING commande_id, produit_id, quantite;
+ commande_id | produit_id | quantite 
+-------------+------------+----------
+           8 |          1 |        1
+(1 row)
+
+INSERT 0 1
+ROLLBACK;
+ROLLBACK
+
+################ ETAT FINAL ################
+
+===== [nova_admin] Comptage =====
+SELECT 'clients' AS table_nom, COUNT(*) AS nombre FROM ventes.clients UNION ALL SELECT 'produits', COUNT(*) FROM ventes.produits UNION ALL SELECT 'commandes', COUNT(*) FROM ventes.commandes UNION ALL SELECT 'lignes_commande', COUNT(*) FROM ventes.lignes_commande;
+    table_nom    | nombre 
+-----------------+--------
+ clients         |      6
+ produits        |      5
+ commandes       |      5
+ lignes_commande |      7
+(4 rows)
+
+
+===== [nova_admin] Tables du schéma ventes =====
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'ventes' ORDER BY table_name;
+   table_name    
+-----------------
+ clients
+ commandes
+ lignes_commande
+ produits
+(4 rows)
+

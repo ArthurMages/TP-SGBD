@@ -36,3 +36,7 @@ docker cp "$PGA:$FICHIER" backups/
 B="backups/$(basename "$FICHIER")"
 sha256sum "$B" > "$B.sha256"; sha256sum -c "$B.sha256"
 ls -l backups/
+
+# Correction des droits de la copie (faite après coup, preuve ajoutée le 2026-12-03)
+chmod 600 backups/nova_services_pgadmin_20261130_145027.backup
+ls -l backups/nova_services_pgadmin_20261130_145027.backup

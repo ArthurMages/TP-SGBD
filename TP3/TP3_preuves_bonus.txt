@@ -59,3 +59,12 @@ total 2624
 -rw------- 1 vagrant vagrant     109 Nov 30 14:40 nova_services_20261130_144011.dump.sha256
 -rw-r--r-- 1 vagrant vagrant 2659776 Nov 30 14:50 nova_services_pgadmin_20261130_145027.backup
 -rw------- 1 vagrant vagrant     119 Nov 30 14:50 nova_services_pgadmin_20261130_145027.backup.sha256
+
+===== Correction des droits de la copie (le 2026-12-03 08:32:00) =====
+$ ls -l backups/nova_services_pgadmin_20261130_145027.backup
+-rw------- 1 vagrant vagrant 2659776 Nov 30 13:50 backups/nova_services_pgadmin_20261130_145027.backup
+$ chmod 600 backups/nova_services_pgadmin_20261130_145027.backup
+$ ls -l backups/nova_services_pgadmin_20261130_145027.backup
+-rw------- 1 vagrant vagrant 2659776 Nov 30 13:50 backups/nova_services_pgadmin_20261130_145027.backup
+$ sha256sum -c backups/nova_services_pgadmin_20261130_145027.backup.sha256
+backups/nova_services_pgadmin_20261130_145027.backup: OK
