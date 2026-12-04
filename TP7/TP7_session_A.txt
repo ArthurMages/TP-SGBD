@@ -1,0 +1,82 @@
+\echo ===== ETAPE 10 - Session A ouverte avec le bon mot de passe =====
+===== ETAPE 10 - Session A ouverte avec le bon mot de passe =====
+SET application_name = 'tp11_prestataire_a';
+SET
+SELECT session_user, current_user, current_database(), pg_backend_pid(), clock_timestamp();
+   session_user    |   current_user    | current_database | pg_backend_pid |        clock_timestamp        
+-------------------+-------------------+------------------+----------------+-------------------------------
+ presta_lea_martin | presta_lea_martin | nova_services    |            721 | 2026-12-04 09:42:32.499903+00
+(1 row)
+
+\echo ----- Test autorisé : vue de diagnostic -----
+----- Test autorisé : vue de diagnostic -----
+SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum 
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             | 
+ ventes     | clients         |               6 |                      5 |              |                  |             | 
+ ventes     | produits        |               5 |                      9 |              |                  |             | 
+ ventes     | commandes       |               5 |                      3 |              |                  |             | 
+(4 rows)
+
+\echo ----- Test interdit : données clients -----
+----- Test interdit : données clients -----
+SELECT * FROM ventes.clients LIMIT 1;
+\echo ----- Test interdit : modification -----
+----- Test interdit : modification -----
+UPDATE ventes.produits SET stock = stock WHERE false;
+ERROR:  permission denied for schema ventes
+LINE 1: SELECT * FROM ventes.clients LIMIT 1;
+                      ^
+\echo ----- Test interdit : création d objet -----
+----- Test interdit : création d objet -----
+CREATE TABLE diagnostic_prestataire.test_intervention (id integer);
+ERROR:  permission denied for schema ventes
+LINE 1: UPDATE ventes.produits SET stock = stock WHERE false;
+               ^
+ERROR:  permission denied for schema diagnostic_prestataire
+LINE 1: CREATE TABLE diagnostic_prestataire.test_intervention (id in...
+                     ^
+\echo ===== ETAPE 12.2 - Session A après expiration du mot de passe =====
+===== ETAPE 12.2 - Session A après expiration du mot de passe =====
+SELECT clock_timestamp();
+        clock_timestamp        
+-------------------------------
+ 2026-12-04 09:45:43.652698+00
+(1 row)
+
+SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum 
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             | 
+ ventes     | clients         |               6 |                      5 |              |                  |             | 
+ ventes     | produits        |               5 |                      9 |              |                  |             | 
+ ventes     | commandes       |               5 |                      3 |              |                  |             | 
+(4 rows)
+
+\echo ===== ETAPE 13.1 - Session A après NOLOGIN =====
+===== ETAPE 13.1 - Session A après NOLOGIN =====
+SELECT clock_timestamp();
+        clock_timestamp        
+-------------------------------
+ 2026-12-04 09:46:29.158527+00
+(1 row)
+
+SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum 
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             | 
+ ventes     | clients         |               6 |                      5 |              |                  |             | 
+ ventes     | produits        |               5 |                      9 |              |                  |             | 
+ ventes     | commandes       |               5 |                      3 |              |                  |             | 
+(4 rows)
+
+FATAL:  terminating connection due to administrator command
+server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+connection to server was lost
+\echo ===== ETAPE 13.2 - Session A après pg_terminate_backend =====
+===== ETAPE 13.2 - Session A après pg_terminate_backend =====
+SELECT clock_timestamp();
+[psql session A terminé, code 2, 2026-12-04 09:46:49 UTC]

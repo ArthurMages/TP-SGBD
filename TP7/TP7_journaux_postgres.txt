@@ -1,0 +1,39 @@
+$ docker compose logs --since=30m postgres   (2026-12-04 09:47:15 UTC)
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-04 09:36:26.924 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-04 09:36:26.925 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-04 09:36:26.925 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-04 09:36:26.929 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-04 09:36:26.944 UTC [28] LOG:  database system was shut down at 2026-12-03 11:11:19 UTC
+2026-12-04 09:36:26.965 UTC [1] LOG:  database system is ready to accept connections
+2026-12-04 09:41:26.972 UTC [26] LOG:  checkpoint starting: time
+2026-12-04 09:41:26.984 UTC [26] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.013 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/CA7B798, redo lsn=0/CA7B740
+2026-12-04 09:42:14.318 UTC [689] FATAL:  password authentication failed for user "presta_lea_martin"
+2026-12-04 09:42:14.318 UTC [689] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+2026-12-04 09:42:32.497 UTC [721] LOG:  statement: SET application_name = 'tp11_prestataire_a';
+2026-12-04 09:42:32.498 UTC [721] LOG:  statement: SELECT session_user, current_user, current_database(), pg_backend_pid(), clock_timestamp();
+2026-12-04 09:42:32.500 UTC [721] LOG:  statement: SELECT * FROM diagnostic_prestataire.etat_tables;
+2026-12-04 09:42:32.506 UTC [721] LOG:  statement: SELECT * FROM ventes.clients LIMIT 1;
+2026-12-04 09:42:32.507 UTC [721] ERROR:  permission denied for schema ventes at character 15
+2026-12-04 09:42:32.507 UTC [721] STATEMENT:  SELECT * FROM ventes.clients LIMIT 1;
+2026-12-04 09:42:32.508 UTC [721] LOG:  statement: UPDATE ventes.produits SET stock = stock WHERE false;
+2026-12-04 09:42:32.508 UTC [721] ERROR:  permission denied for schema ventes at character 8
+2026-12-04 09:42:32.508 UTC [721] STATEMENT:  UPDATE ventes.produits SET stock = stock WHERE false;
+2026-12-04 09:42:32.509 UTC [721] LOG:  statement: CREATE TABLE diagnostic_prestataire.test_intervention (id integer);
+2026-12-04 09:42:32.509 UTC [721] ERROR:  permission denied for schema diagnostic_prestataire at character 14
+2026-12-04 09:42:32.509 UTC [721] STATEMENT:  CREATE TABLE diagnostic_prestataire.test_intervention (id integer);
+2026-12-04 09:45:43.631 UTC [1083] FATAL:  password authentication failed for user "presta_lea_martin"
+2026-12-04 09:45:43.631 UTC [1083] DETAIL:  User "presta_lea_martin" has an expired password.
+	Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+2026-12-04 09:45:43.652 UTC [721] LOG:  statement: SELECT clock_timestamp();
+2026-12-04 09:45:43.653 UTC [721] LOG:  statement: SELECT * FROM diagnostic_prestataire.etat_tables;
+2026-12-04 09:46:27.070 UTC [26] LOG:  checkpoint starting: time
+2026-12-04 09:46:29.158 UTC [721] LOG:  statement: SELECT clock_timestamp();
+2026-12-04 09:46:29.158 UTC [721] LOG:  statement: SELECT * FROM diagnostic_prestataire.etat_tables;
+2026-12-04 09:46:31.336 UTC [26] LOG:  checkpoint complete: wrote 43 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.253 s, sync=0.005 s, total=4.266 s; sync files=36, longest=0.003 s, average=0.001 s; distance=146 kB, estimate=146 kB; lsn=0/CAA1AD8, redo lsn=0/CAA0220
+2026-12-04 09:46:49.685 UTC [721] FATAL:  terminating connection due to administrator command
+2026-12-04 09:47:15.426 UTC [1270] FATAL:  password authentication failed for user "presta_lea_martin"
+2026-12-04 09:47:15.426 UTC [1270] DETAIL:  User "presta_lea_martin" has no password assigned.
+	Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"

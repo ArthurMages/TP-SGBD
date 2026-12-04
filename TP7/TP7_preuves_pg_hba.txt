@@ -1,0 +1,19 @@
+################ ETAPE 9 / 17 - Règles d'authentification (2026-12-04 09:50:23 UTC) ################
+SHOW hba_file;
+               hba_file               
+--------------------------------------
+ /var/lib/postgresql/data/pg_hba.conf
+(1 row)
+
+SELECT rule_number, type, database, user_name, address, auth_method, error FROM pg_hba_file_rules ORDER BY rule_number;
+ rule_number | type  |   database    | user_name |  address  |  auth_method  | error 
+-------------+-------+---------------+-----------+-----------+---------------+-------
+           1 | local | {all}         | {all}     |           | trust         | 
+           2 | host  | {all}         | {all}     | 127.0.0.1 | trust         | 
+           3 | host  | {all}         | {all}     | ::1       | trust         | 
+           4 | local | {replication} | {all}     |           | trust         | 
+           5 | host  | {replication} | {all}     | 127.0.0.1 | trust         | 
+           6 | host  | {replication} | {all}     | ::1       | trust         | 
+           7 | host  | {all}         | {all}     | all       | scram-sha-256 | 
+(7 rows)
+

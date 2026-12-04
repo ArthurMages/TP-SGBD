@@ -7,6 +7,7 @@
 !/TP3/
 !/TP4/
 !/TP5/
+!/TP7/
 
 # Jamais de secrets ni de sauvegardes
 .env
