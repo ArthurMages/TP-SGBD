@@ -1,0 +1,35 @@
+
+======== ETAPE 16 - Mini-défi : session B - 2026-12-04 14:15:09 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -d nova_services -W -U nova_app
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SET statement_timeout = '5min';
+SET
+nova_services=> SET idle_in_transaction_session_timeout = '10min';
+SET
+nova_services=> SELECT pg_backend_pid();
+ pg_backend_pid
+----------------
+           2581
+(1 row)
+
+nova_services=> BEGIN;
+BEGIN
+nova_services=*> UPDATE ventes.produits SET stock = stock + 1 WHERE nom = 'Clavier' RETURNING id, nom, stock;
+ id |   nom   | stock
+----+---------+-------
+  1 | Clavier |    41
+(1 row)
+
+UPDATE 1
+nova_services=*> ROLLBACK;
+ROLLBACK
+nova_services=> SELECT nom, stock FROM ventes.produits WHERE nom = 'Clavier';
+   nom   | stock
+---------+-------
+ Clavier |    40
+(1 row)
+
+nova_services=>

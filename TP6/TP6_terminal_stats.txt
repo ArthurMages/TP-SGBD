@@ -1,0 +1,12 @@
+
+======== ETAPE 14.2 - docker stats du conteneur PostgreSQL - 2026-12-04 14:06:44 UTC ========
+CONTAINER ID   NAME                          CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O         PIDS
+46cd26d46d7c   nova-services-db-postgres-1   0.01%     34.51MiB / 1.918GiB   1.76%     543kB / 3.38MB   70.5MB / 25.8MB   7
+
+^Cvagrant@nova:~/nova-services-db$
+
+======== ETAPE 14 - Deuxième charge, docker stats pendant le test - 2026-12-04 14:18:01 UTC ========
+CONTAINER ID   NAME                          CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O         PIDS
+46cd26d46d7c   nova-services-db-postgres-1   0.01%     44.16MiB / 1.918GiB   2.25%     772kB / 4.81MB   80.9MB / 34.2MB   11
+
+^Cvagrant@nova:~/nova-services-db$

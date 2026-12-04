@@ -1,0 +1,20 @@
+groups:
+  - name: nova-postgresql
+    rules:
+      - alert: ExporterPostgreSQLIndisponible
+        expr: up{job="postgres"} == 0
+        for: 45s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Collecte PostgreSQL interrompue"
+          description: "Prometheus ne parvient plus à collecter postgres-exporter."
+
+      - alert: PostgreSQLIndisponible
+        expr: pg_up{job="postgres"} == 0
+        for: 45s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL inaccessible depuis l'exporter"
+          description: "Vérifier PostgreSQL, le réseau et les identifiants du compte de supervision."

@@ -1,0 +1,48 @@
+TP6 - Valeurs Prometheus du 2026-12-04 (heures UTC), une ligne toutes les 30 s, extraites par l'API /api/v1/query_range
+Requêtes :
+  up               up{job="postgres"}
+  pg_up            pg_up{job="postgres"}
+  connexions       pg_stat_database_numbackends{job="postgres",datname="nova_services"}
+  commits/s        rate(pg_stat_database_xact_commit{job="postgres",datname="nova_services"}[2m])
+  rollbacks/s      rate(pg_stat_database_xact_rollback{job="postgres",datname="nova_services"}[2m])
+  deadlocks_15m    increase(pg_stat_database_deadlocks{job="postgres",datname="nova_services"}[15m])
+  temp_Mo_1m       increase(pg_stat_database_temp_bytes{job="postgres",datname="nova_services"}[1m])/1048576
+  alerte_exporter  ALERTS{alertname="ExporterPostgreSQLIndisponible"}
+  (vide = série absente à cet instant)
+
+heure                   up            pg_up       connexions        commits/s      rollbacks/s    deadlocks_15m       temp_Mo_1m  alerte_exporter
+14:05:00              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:05:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:06:00              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:06:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:07:00              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:07:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:08:00              1.00             1.00             4.00            13.27             0.00             0.00          3950.48                 
+14:08:30              1.00             1.00             4.00            25.79             0.00             0.00          7235.02                 
+14:09:00              1.00             1.00             2.00            28.44             0.00             0.00          3332.59                 
+14:09:30              1.00             1.00             2.00            24.31             0.00             0.00             0.00                 
+14:10:00              1.00             1.00             2.00            11.22             0.00             0.00             0.00                 
+14:10:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:11:00              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:11:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:12:00              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:12:30              1.00             1.00             2.00             2.30             0.00             0.00             0.00                 
+14:13:00              0.00                                               1.62             0.00             0.00             0.00          pending
+14:13:30              0.00                                               1.05             0.00             0.00                            firing
+14:14:00              0.00                                               0.47             0.00             0.00                            firing
+14:14:30              1.00             1.00             2.00                                               0.00                                  
+14:15:00              1.00             1.00             2.00             1.02             0.00             0.00             0.00                 
+14:15:30              1.00             1.00             3.00             1.58             0.00             0.00             0.00                 
+14:16:00              1.00             1.00             4.00             2.24             0.00             0.00             0.00                 
+14:16:30              1.00             1.00             5.00             2.40             0.00             0.00             0.00                 
+14:17:00              1.00             1.00             4.00             2.40             0.00             0.00             0.00                 
+14:17:30              1.00             1.00             4.00             2.37             0.00             0.00             0.00                 
+14:18:00              1.00             1.00             4.00             2.34             0.02             0.00             0.00                 
+14:18:30              1.00             1.00             6.00             7.97             0.02             0.00          2097.16                 
+14:19:00              1.00             1.00             6.00            21.92             0.02             0.00          7316.91                 
+14:19:30              1.00             1.00             4.00            29.71             0.00             0.00          5568.81                 
+14:20:00              1.00             1.00             4.00            29.71             0.00             0.00           448.62                 
+14:20:30              1.00             1.00             4.00            16.35             0.00             0.00             0.00                 
+14:21:00              1.00             1.00             4.00             2.33             0.00             0.00                                  
+14:21:30              1.00             1.00             4.00             0.49             0.00             0.00                                  
+14:22:00              1.00             1.00             4.00                                               0.00                                  

@@ -1,0 +1,251 @@
+
+======== ETAPE 4 - Prérequis - 2026-12-04 13:56:49 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose ps
+NAME                          IMAGE              COMMAND                  SERVICE    CREATED        STATUS                   PORTS
+nova-services-db-pgadmin-1    dpage/pgadmin4:9   "/entrypoint.sh"         pgadmin    28 hours ago   Up 5 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1   postgres:17        "docker-entrypoint.s…"   postgres   4 days ago     Up 5 minutes (healthy)   5432/tcp
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -U nova_admin -d nova_services -c "SELECT current_database(), current_user;" current_database | current_user
+------------------+--------------
+ nova_services    | nova_admin
+(1 row)
+
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 6.1 - Compte de supervision nova_exporter - 2026-12-04 13:57:13 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -U nova_admin -d nova_services
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=# DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nova_exporter') THEN CREATE ROLE nova_exporter WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; END IF; END $$;
+DO
+nova_services=# GRANT CONNECT ON DATABASE nova_services TO nova_exporter;
+GRANT
+nova_services=# GRANT pg_monitor TO nova_exporter;
+GRANT ROLE
+nova_services=# ALTER ROLE nova_exporter SET search_path = pg_catalog;
+ALTER ROLE
+nova_services=# \password nova_exporter
+Enter new password for user "nova_exporter":
+Enter it again:
+nova_services=# SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolcanlogin, pg_has_role('nova_exporter', 'pg_monitor', 'member') AS membre_pg_monitor, has_database_privilege('nova_exporter', 'nova_services', 'CONNECT') AS connect FROM pg_roles WHERE rolname = 'nova_exporter';
+    rolname    | rolsuper | rolcreatedb | rolcreaterole | rolreplication | rolcanlogin | membre_pg_monitor | connect
+---------------+----------+-------------+---------------+----------------+-------------+-------------------+---------
+ nova_exporter | f        | f           | f             | f              | t           | t                 | t
+(1 row)
+
+nova_services=# \drds nova_exporter
+                 List of settings
+     Role      | Database |        Settings
+---------------+----------+------------------------
+ nova_exporter |          | search_path=pg_catalog
+(1 row)
+
+nova_services=# \q
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 6.2 - Variables ajoutées au .env (valeurs masquées) - 2026-12-04 13:57:58 UTC ========
+vagrant@nova:~/nova-services-db$ grep -E '^(GRAFANA_ADMIN_USER|GRAFANA_ADMIN_PASSWORD|POSTGRES_EXPORTER_PASSWORD)=' .env | sed -E 's/(PASSWORD)=.*/\1=********/'
+GRAFANA_ADMIN_USER=nova_supervision
+GRAFANA_ADMIN_PASSWORD=********
+POSTGRES_EXPORTER_PASSWORD=********
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 10 - Fonction dc, fichiers et validations - 2026-12-04 13:58:18 UTC ========
+vagrant@nova:~/nova-services-db$ type dc
+dc is a function
+dc ()
+{
+    docker compose --env-file .env -f compose.yaml -f compose.monitoring.yml "$@"
+}
+vagrant@nova:~/nova-services-db$ ls -l compose.yaml compose.monitoring.yml monitoring/
+-rw-rw-r-- 1 vagrant vagrant 1448 Dec  4 13:55 compose.monitoring.yml
+-rw-rw-r-- 1 vagrant vagrant 1050 Nov 30 13:42 compose.yaml
+
+monitoring/:
+total 12
+-rw-rw-r-- 1 vagrant vagrant 679 Dec  4 13:55 alerts.yml
+-rw-rw-r-- 1 vagrant vagrant  79 Dec  4 13:55 charge.sql
+-rw-rw-r-- 1 vagrant vagrant 354 Dec  4 13:55 prometheus.yml
+vagrant@nova:~/nova-services-db$ dc config --quiet && echo 'dc config : aucune erreur'
+dc config : aucune erreur
+vagrant@nova:~/nova-services-db$ dc run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+[+] Creating 1/1
+ ✔ Volume nova-services-db_prometheus_data  Created                                                                                       0.0s
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 2 rules found
+
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 10.5 - Démarrage de la supervision - 2026-12-04 13:58:57 UTC ========
+vagrant@nova:~/nova-services-db$ dc up -d prometheus grafana postgres-exporter
+[+] Running 5/5
+ ✔ Volume nova-services-db_grafana_data            Created                                                                                0.0s
+ ✔ Container nova-services-db-postgres-1           Healthy                                                                                1.1s
+ ✔ Container nova-services-db-postgres-exporter-1  Started                                                                                1.9s
+ ✔ Container nova-services-db-prometheus-1         Started                                                                                1.3s
+ ✔ Container nova-services-db-grafana-1            Started                                                                                2.1s
+vagrant@nova:~/nova-services-db$ dc ps
+NAME                                   IMAGE                                                   COMMAND                  SERVICE             CREATED          STATUS                   PORTS
+nova-services-db-grafana-1             grafana/grafana:13.3.2                                  "/run.sh"                grafana             25 seconds ago   Up 24 seconds            127.0.0.1:3000->3000/tcp
+nova-services-db-pgadmin-1             dpage/pgadmin4:9                                        "/entrypoint.sh"         pgadmin             28 hours ago     Up 7 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1            postgres:17                                             "docker-entrypoint.s…"   postgres            4 days ago       Up 8 minutes (healthy)   5432/tcp
+nova-services-db-postgres-exporter-1   quay.io/prometheuscommunity/postgres-exporter:v0.21.1   "/bin/postgres_expor…"   postgres-exporter   25 seconds ago   Up 24 seconds            9187/tcp
+nova-services-db-prometheus-1          prom/prometheus:v3.16.0                                 "/bin/prometheus --c…"   prometheus          25 seconds ago   Up 24 seconds            127.0.0.1:9090->9090/tcp
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 10.5 - Journaux de Prometheus et de l'exporter - 2026-12-04 13:59:43 UTC ========
+vagrant@nova:~/nova-services-db$ dc logs --tail=50 prometheus postgres-exporter
+prometheus-1  | time=2026-12-04T13:59:00.236Z level=INFO source=main.go:1793 msg="updated GOGC" old=100 new=75
+prometheus-1  | time=2026-12-04T13:59:00.238Z level=INFO source=main.go:830 msg="Leaving GOMAXPROCS=2: CPU quota undefined" component=automaxprocs
+prometheus-1  | time=2026-12-04T13:59:00.239Z level=INFO source=memlimit.go:177 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=1853086924 previous=9223372036854775807
+prometheus-1  | time=2026-12-04T13:59:00.239Z level=INFO source=main.go:939 msg="Starting Prometheus Server" mode=server version="(version=3.16.0, branch=HEAD, revision=e2e28adeee2c5883d000fc82aca6008cfbf7e96d)"
+prometheus-1  | time=2026-12-04T13:59:00.239Z level=INFO source=main.go:944 msg="operational information" build_context="(go=go1.27.3, platform=linux/amd64, user=root@880187fc0808, date=20261105-15:13:16, tags=netgo,builtinassets)" host_details="(Linux 5.15.0-160-generic #170-Ubuntu SMP Wed Oct 1 10:06:56 UTC 2025 x86_64 c71fdb9312a1 (none))" fd_limits="(soft=524287, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+prometheus-1  | time=2026-12-04T13:59:00.485Z level=INFO source=web.go:731 msg="Start listening for connections" component=web address=0.0.0.0:9090
+prometheus-1  | time=2026-12-04T13:59:00.494Z level=INFO source=main.go:1521 msg="Starting TSDB ..."
+prometheus-1  | time=2026-12-04T13:59:00.509Z level=INFO source=head.go:762 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+prometheus-1  | time=2026-12-04T13:59:00.512Z level=INFO source=head.go:847 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=9.897µs
+prometheus-1  | time=2026-12-04T13:59:00.512Z level=INFO source=head.go:855 msg="Replaying WAL, this may take a while" component=tsdb
+prometheus-1  | time=2026-12-04T13:59:00.511Z level=INFO source=tls_config.go:395 msg="Listening on" component=web address=[::]:9090
+prometheus-1  | time=2026-12-04T13:59:00.518Z level=INFO source=tls_config.go:398 msg="TLS is disabled." component=web http2=false address=[::]:9090
+prometheus-1  | time=2026-12-04T13:59:00.519Z level=INFO source=head.go:950 msg="WAL segment loaded" component=tsdb segment=0 maxSegment=0 duration=5.735162ms
+prometheus-1  | time=2026-12-04T13:59:00.519Z level=INFO source=head.go:987 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=288.203µs wal_replay_duration=5.961786ms wbl_replay_duration=7.598µs chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=9.897µs total_replay_duration=6.822296ms
+prometheus-1  | time=2026-12-04T13:59:00.528Z level=INFO source=main.go:1542 msg="filesystem information" fs_type=EXT4_SUPER_MAGIC
+prometheus-1  | time=2026-12-04T13:59:00.528Z level=INFO source=main.go:1545 msg="TSDB started"
+prometheus-1  | time=2026-12-04T13:59:00.528Z level=INFO source=main.go:1744 msg="Loading configuration file" filename=/etc/prometheus/prometheus.yml
+prometheus-1  | time=2026-12-04T13:59:00.530Z level=INFO source=main.go:1148 msg="TSDB retention updated" duration=3d size=512MiB percentage=0
+prometheus-1  | time=2026-12-04T13:59:00.536Z level=INFO source=main.go:1786 msg="Completed loading of configuration file" db_storage=325.19µs remote_storage=9.897µs web_handler=8.197µs query_engine=8.797µs scrape=3.846701ms scrape_sd=50.782µs notify=8.798µs notify_sd=8.297µs rules=1.641945ms tracing=589.001µs filename=/etc/prometheus/prometheus.yml totalDuration=8.000698ms
+prometheus-1  | time=2026-12-04T13:59:00.537Z level=INFO source=main.go:1506 msg="Server is ready to receive web requests."
+prometheus-1  | time=2026-12-04T13:59:00.538Z level=INFO source=manager.go:235 msg="Starting rule manager..." component="rule manager"
+postgres-exporter-1  | time=2026-12-04T13:59:00.112Z level=INFO source=main.go:253 msg="Excluded databases" databases=[]
+postgres-exporter-1  | time=2026-12-04T13:59:00.124Z level=INFO source=bootstrap.go:278 msg="Starting postgres_exporter" version="(version=0.21.1, branch=HEAD, revision=05ec47a115a2c5d813e64c664213a88682fc8dc7)"
+postgres-exporter-1  | time=2026-12-04T13:59:00.125Z level=INFO source=bootstrap.go:279 msg="Build context" build_context="(go=go1.27.4, platform=linux/amd64, user=root@51f149a703cd, date=20261118-16:54:02, tags=unknown)"
+postgres-exporter-1  | time=2026-12-04T13:59:00.127Z level=INFO source=tls_config.go:395 msg="Listening on" address=[::]:9187
+postgres-exporter-1  | time=2026-12-04T13:59:00.131Z level=INFO source=tls_config.go:398 msg="TLS is disabled." http2=false address=[::]:9187
+postgres-exporter-1  | time=2026-12-04T13:59:17.291Z level=INFO source=server.go:106 msg="Established new database connection" fingerprint=postgres:5432
+postgres-exporter-1  | time=2026-12-04T13:59:17.344Z level=INFO source=postgres_exporter.go:564 msg="Semantic version changed" server=postgres:5432 from=0.0.0 to=17.12.0
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 14.1 - Préparation de la charge - 2026-12-04 14:06:32 UTC ========
+vagrant@nova:~/nova-services-db$ cat monitoring/charge.sql
+SELECT sum(sqrt(i::double precision))
+FROM generate_series(1, 200000) AS g(i);
+vagrant@nova:~/nova-services-db$ dc exec postgres pgbench --version
+pgbench (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1)
+vagrant@nova:~/nova-services-db$ dc cp monitoring/charge.sql postgres:/tmp/tp6-charge.sql
+[+] Copying 1/1
+ ✔ nova-services-db-postgres-1 copy monitoring/charge.sql to nova-services-db-postgres-1:/tmp/tp6-charge.sql Copied                       0.1s
+vagrant@nova:~/nova-services-db$ dc exec postgres ls -l /tmp/tp6-charge.sql
+-rw-rw-r-- 1 1000 1000 79 Dec  4 13:55 /tmp/tp6-charge.sql
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 14.3 - Charge pgbench (60 s, 2 connexions) - 2026-12-04 14:07:21 UTC ========
+vagrant@nova:~/nova-services-db$ dc exec -T -e PGOPTIONS="-c statement_timeout=5000" postgres pgbench -U nova_admin -d nova_services -n -c 2 -j 2 -T 60 -P 10 -f /tmp/tp6-charge.sql
+pgbench (17.12 (Debian 17.12-1.pgdg13+1))
+progress: 10.0 s, 46.6 tps, lat 42.786 ms stddev 9.734, 0 failed
+progress: 20.0 s, 47.0 tps, lat 42.551 ms stddev 8.382, 0 failed
+progress: 30.0 s, 46.3 tps, lat 43.138 ms stddev 10.054, 0 failed
+progress: 40.0 s, 42.8 tps, lat 46.760 ms stddev 13.869, 0 failed
+progress: 50.0 s, 45.2 tps, lat 44.194 ms stddev 11.415, 0 failed
+progress: 60.0 s, 46.0 tps, lat 43.488 ms stddev 10.611, 0 failed
+transaction type: /tmp/tp6-charge.sql
+scaling factor: 1
+query mode: simple
+number of clients: 2
+number of threads: 2
+maximum number of tries: 1
+duration: 60 s
+number of transactions actually processed: 2741
+number of failed transactions: 0 (0.000%)
+latency average = 43.778 ms
+latency stddev = 10.844 ms
+initial connection time = 15.052 ms
+tps = 45.660966 (without initial connection time)
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 15 - Arrêt de l'exporter - 2026-12-04 14:12:18 UTC ========
+vagrant@nova:~/nova-services-db$ date -u '+%F %T UTC'; dc stop postgres-exporter
+2026-12-04 14:12:19 UTC
+[+] Stopping 1/1
+ ✔ Container nova-services-db-postgres-exporter-1  Stopped                                                                                0.6s
+vagrant@nova:~/nova-services-db$ dc ps
+NAME                            IMAGE                     COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+nova-services-db-grafana-1      grafana/grafana:13.3.2    "/run.sh"                grafana      13 minutes ago   Up 13 minutes             127.0.0.1:3000->3000/tcp
+nova-services-db-pgadmin-1      dpage/pgadmin4:9          "/entrypoint.sh"         pgadmin      28 hours ago     Up 20 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1     postgres:17               "docker-entrypoint.s…"   postgres     4 days ago       Up 21 minutes (healthy)   5432/tcp
+nova-services-db-prometheus-1   prom/prometheus:v3.16.0   "/bin/prometheus --c…"   prometheus   13 minutes ago   Up 13 minutes             127.0.0.1:9090->9090/tcp
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 15 - Rétablissement de l'exporter - 2026-12-04 14:14:02 UTC ========
+vagrant@nova:~/nova-services-db$ date -u '+%F %T UTC'; dc start postgres-exporter
+2026-12-04 14:14:03 UTC
+[+] Running 2/2
+ ✔ Container nova-services-db-postgres-1           Healthy                                                                                0.5s
+ ✔ Container nova-services-db-postgres-exporter-1  Started                                                                                0.6s
+vagrant@nova:~/nova-services-db$ dc ps
+NAME                                   IMAGE                                                   COMMAND                  SERVICE             CREATED          STATUS                    PORTS
+nova-services-db-grafana-1             grafana/grafana:13.3.2                                  "/run.sh"                grafana             15 minutes ago   Up 15 minutes             127.0.0.1:3000->3000/tcp
+nova-services-db-pgadmin-1             dpage/pgadmin4:9                                        "/entrypoint.sh"         pgadmin             28 hours ago     Up 22 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1            postgres:17                                             "docker-entrypoint.s…"   postgres            4 days ago       Up 22 minutes (healthy)   5432/tcp
+nova-services-db-postgres-exporter-1   quay.io/prometheuscommunity/postgres-exporter:v0.21.1   "/bin/postgres_expor…"   postgres-exporter   15 minutes ago   Up 5 seconds              9187/tcp
+nova-services-db-prometheus-1          prom/prometheus:v3.16.0                                 "/bin/prometheus --c…"   prometheus          15 minutes ago   Up 15 minutes             127.0.0.1:9090->9090/tcp
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 16 - Observation de l'attente depuis l'administrateur - 2026-12-04 14:15:54 UTC ========
+vagrant@nova:~/nova-services-db$ dc exec postgres psql -X -U nova_admin -d nova_services -c "SELECT pid, usename, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS bloque_par, now() - query_start AS duree, left(query, 60) AS requete FROM pg_stat_activity WHERE datname = 'nova_services' AND usename = 'nova_app' ORDER BY pid;"
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 16 - Observation de l'attente depuis l'administrateur (sans pager) - 2026-12-04 14:16:46 UTC ========
+vagrant@nova:~/nova-services-db$ dc exec postgres psql -X -P pager=off -U nova_admin -d nova_services -c "SELECT pid, usename, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS bloque_par, now() - query_start AS duree, left(query, 60) AS requete FROM pg_stat_activity WHERE datname = 'nova_services' AND usename = 'nova_app' ORDER BY pid;"
+ pid  | usename  |        state        | wait_event_type |  wait_event   | bloque_par |      duree      |                           requete
+------+----------+---------------------+-----------------+---------------+------------+-----------------+--------------------------------------------------------------
+ 2556 | nova_app | idle in transaction | Client          | ClientRead    | {}         | 00:01:16.842439 | UPDATE ventes.produits SET stock = stock + 1 WHERE nom = 'Cl
+ 2581 | nova_app | active              | Lock            | transactionid | {2556}     | 00:01:12.252968 | UPDATE ventes.produits SET stock = stock + 1 WHERE nom = 'Cl
+(2 rows)
+
+vagrant@nova:~/nova-services-db$ docker stats --no-stream "$(docker compose -f compose.yaml ps -q postgres)"
+CONTAINER ID   NAME                          CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O       PIDS
+46cd26d46d7c   nova-services-db-postgres-1   0.00%     43.77MiB / 1.918GiB   2.23%     668kB / 4.16MB   80.4MB / 28MB   11
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 14 - Deuxième charge identique (capture de docker stats) - 2026-12-04 14:18:03 UTC ========
+vagrant@nova:~/nova-services-db$ dc exec -T -e PGOPTIONS="-c statement_timeout=5000" postgres pgbench -U nova_admin -d nova_services -n -c 2 -j 2 -T 60 -P 10 -f /tmp/tp6-charge.sql
+pgbench (17.12 (Debian 17.12-1.pgdg13+1))
+progress: 10.0 s, 48.0 tps, lat 41.456 ms stddev 6.186, 0 failed
+progress: 20.0 s, 47.5 tps, lat 42.153 ms stddev 6.476, 0 failed
+progress: 30.0 s, 46.3 tps, lat 43.212 ms stddev 10.336, 0 failed
+progress: 40.0 s, 48.7 tps, lat 40.991 ms stddev 5.174, 0 failed
+progress: 50.0 s, 48.3 tps, lat 41.374 ms stddev 6.673, 0 failed
+progress: 60.0 s, 48.4 tps, lat 41.356 ms stddev 6.167, 0 failed
+transaction type: /tmp/tp6-charge.sql
+scaling factor: 1
+query mode: simple
+number of clients: 2
+number of threads: 2
+maximum number of tries: 1
+duration: 60 s
+number of transactions actually processed: 2874
+number of failed transactions: 0 (0.000%)
+latency average = 41.749 ms
+latency stddev = 7.036 ms
+initial connection time = 18.102 ms
+tps = 47.883779 (without initial connection time)
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 18 - Nettoyage et arrêt de la supervision - 2026-12-04 14:20:07 UTC ========
+vagrant@nova:~/nova-services-db$ dc exec postgres rm -f /tmp/tp6-charge.sql
+vagrant@nova:~/nova-services-db$ dc exec postgres ls -l /tmp/tp6-charge.sql
+ls: cannot access '/tmp/tp6-charge.sql': No such file or directory
+vagrant@nova:~/nova-services-db$ dc stop grafana prometheus postgres-exporter
+[+] Stopping 3/3
+ ✔ Container nova-services-db-postgres-exporter-1  Stopped                                                                                0.5s
+ ✔ Container nova-services-db-grafana-1            Stopped                                                                                1.1s
+ ✔ Container nova-services-db-prometheus-1         Stopped                                                                                0.5s
+vagrant@nova:~/nova-services-db$ dc ps
+NAME                          IMAGE              COMMAND                  SERVICE    CREATED        STATUS                    PORTS
+nova-services-db-pgadmin-1    dpage/pgadmin4:9   "/entrypoint.sh"         pgadmin    28 hours ago   Up 29 minutes             443/tcp, 127.0.0.1:8085->80/tcp
+nova-services-db-postgres-1   postgres:17        "docker-entrypoint.s…"   postgres   4 days ago     Up 29 minutes (healthy)   5432/tcp
+vagrant@nova:~/nova-services-db$
