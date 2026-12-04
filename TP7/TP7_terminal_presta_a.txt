@@ -1,0 +1,83 @@
+
+======== ETAPE 10 - PRESTATAIRE A : connexion et tests - 2026-12-04 10:20:35 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -U presta_lea_martin -d nova_services -W
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SET application_name = 'tp11_prestataire_a';
+SET
+nova_services=> SELECT session_user, current_user, current_database(), pg_backend_pid(), clock_timestamp();
+   session_user    |   current_user    | current_database | pg_backend_pid |        clock_timestamp
+-------------------+-------------------+------------------+----------------+-------------------------------
+ presta_lea_martin | presta_lea_martin | nova_services    |            668 | 2026-12-04 10:20:43.693321+00
+(1 row)
+
+nova_services=> SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             |
+ ventes     | clients         |               6 |                      5 |              |                  |             |
+ ventes     | produits        |               5 |                      9 |              |                  |             |
+ ventes     | commandes       |               5 |                      3 |              |                  |             |
+(4 rows)
+
+nova_services=> SELECT * FROM ventes.clients LIMIT 1;
+ERROR:  permission denied for schema ventes
+LINE 1: SELECT * FROM ventes.clients LIMIT 1;
+                      ^
+nova_services=> UPDATE ventes.produits SET stock = stock WHERE false;
+ERROR:  permission denied for schema ventes
+LINE 1: UPDATE ventes.produits SET stock = stock WHERE false;
+               ^
+nova_services=> CREATE TABLE diagnostic_prestataire.test_intervention (id integer);
+ERROR:  permission denied for schema diagnostic_prestataire
+LINE 1: CREATE TABLE diagnostic_prestataire.test_intervention (id in...
+                     ^
+nova_services=>
+
+======== ETAPE 12.2 - PRESTATAIRE A : session ouverte après expiration - 2026-12-04 10:24:23 UTC ========
+nova_services=> SELECT clock_timestamp();
+        clock_timestamp
+-------------------------------
+ 2026-12-04 10:24:24.095903+00
+(1 row)
+
+nova_services=> SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             |
+ ventes     | clients         |               6 |                      5 |              |                  |             |
+ ventes     | produits        |               5 |                      9 |              |                  |             |
+ ventes     | commandes       |               5 |                      3 |              |                  |             |
+(4 rows)
+
+nova_services=>
+
+======== ETAPE 13.1 - PRESTATAIRE A : session ouverte après NOLOGIN - 2026-12-04 10:25:26 UTC ========
+nova_services=> SELECT clock_timestamp();
+        clock_timestamp
+-------------------------------
+ 2026-12-04 10:25:27.121057+00
+(1 row)
+
+nova_services=> SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             |
+ ventes     | clients         |               6 |                      5 |              |                  |             |
+ ventes     | produits        |               5 |                      9 |              |                  |             |
+ ventes     | commandes       |               5 |                      3 |              |                  |             |
+(4 rows)
+
+nova_services=>
+
+======== ETAPE 13.2 - PRESTATAIRE A : requête après pg_terminate_backend - 2026-12-04 10:26:04 UTC ========
+nova_services=> SELECT clock_timestamp();
+FATAL:  terminating connection due to administrator command
+server closed the connection unexpectedly
+        This probably means the server terminated abnormally
+        before or while processing the request.
+The connection to the server was lost. Attempting reset: Failed.
+The connection to the server was lost. Attempting reset: Failed.
+!?>

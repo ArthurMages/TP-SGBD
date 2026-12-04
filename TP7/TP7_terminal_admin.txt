@@ -1,0 +1,245 @@
+
+======== Préparation : objets d'un premier essai - 2026-12-04 10:17:21 UTC ========
+nova_services=# SELECT nspname FROM pg_namespace WHERE nspname = 'diagnostic_prestataire';
+        nspname
+------------------------
+ diagnostic_prestataire
+(1 row)
+
+nova_services=# SELECT rolname FROM pg_roles WHERE rolname IN ('nova_diagnostic_temp', 'presta_lea_martin');
+       rolname
+----------------------
+ nova_diagnostic_temp
+(1 row)
+
+nova_services=# SELECT c.relname, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'diagnostic_prestataire';
+   relname   | relkind
+-------------+---------
+ etat_tables | v
+(1 row)
+
+nova_services=# DROP VIEW diagnostic_prestataire.etat_tables;
+DROP VIEW
+nova_services=# DROP SCHEMA diagnostic_prestataire;
+DROP SCHEMA
+nova_services=# REVOKE CONNECT ON DATABASE nova_services FROM nova_diagnostic_temp;
+REVOKE
+nova_services=# DROP ROLE nova_diagnostic_temp;
+DROP ROLE
+nova_services=#
+
+======== ETAPE 5 - Session administrateur - 2026-12-04 10:17:51 UTC ========
+nova_services=# \set AUTOCOMMIT on
+nova_services=# SELECT current_database(), current_user, clock_timestamp();
+ current_database | current_user |        clock_timestamp
+------------------+--------------+-------------------------------
+ nova_services    | nova_admin   | 2026-12-04 10:17:53.356033+00
+(1 row)
+
+nova_services=# SELECT schemaname, tablename FROM pg_tables WHERE schemaname = 'ventes' ORDER BY tablename;
+ schemaname |    tablename
+------------+-----------------
+ ventes     | clients
+ ventes     | commandes
+ ventes     | lignes_commande
+ ventes     | produits
+(4 rows)
+
+nova_services=# SELECT rolname, rolsuper FROM pg_roles WHERE rolname = current_user;
+  rolname   | rolsuper
+------------+----------
+ nova_admin | t
+(1 row)
+
+nova_services=#
+
+======== ETAPE 6 - Vue de diagnostic limitée - 2026-12-04 10:18:29 UTC ========
+nova_services=# CREATE SCHEMA diagnostic_prestataire AUTHORIZATION nova_admin;
+CREATE SCHEMA
+nova_services=# REVOKE ALL ON SCHEMA diagnostic_prestataire FROM PUBLIC;
+REVOKE
+nova_services=# CREATE VIEW diagnostic_prestataire.etat_tables AS
+nova_services-# SELECT schemaname, relname AS table_nom,
+nova_services-#        n_live_tup AS lignes_estimees, n_dead_tup AS lignes_mortes_estimees,
+nova_services-#        last_analyze, last_autoanalyze, last_vacuum, last_autovacuum
+;nova_services-# FROM pg_catalog.pg_stat_user_tables
+nova_services-# WHERE schemaname = 'ventes';
+CREATE VIEW
+nova_services=# REVOKE ALL ON diagnostic_prestataire.etat_tables FROM PUBLIC;
+REVOKE
+nova_services=# SELECT * FROM diagnostic_prestataire.etat_tables;
+ schemaname |    table_nom    | lignes_estimees | lignes_mortes_estimees | last_analyze | last_autoanalyze | last_vacuum | last_autovacuum
+------------+-----------------+-----------------+------------------------+--------------+------------------+-------------+-----------------
+ ventes     | lignes_commande |               7 |                      1 |              |                  |             |
+ ventes     | clients         |               6 |                      5 |              |                  |             |
+ ventes     | produits        |               5 |                      9 |              |                  |             |
+ ventes     | commandes       |               5 |                      3 |              |                  |             |
+(4 rows)
+
+nova_services=#
+
+======== ETAPE 7 - Rôle de permissions, compte nominatif et mot de passe - 2026-12-04 10:18:56 UTC ========
+nova_services=# CREATE ROLE nova_diagnostic_temp NOLOGIN;
+CREATE ROLE
+nova_services=# GRANT CONNECT ON DATABASE nova_services TO nova_diagnostic_temp;
+GRANT
+nova_services=# GRANT USAGE ON SCHEMA diagnostic_prestataire TO nova_diagnostic_temp;
+GRANT
+nova_services=# GRANT SELECT ON diagnostic_prestataire.etat_tables TO nova_diagnostic_temp;
+GRANT
+nova_services=# CREATE ROLE presta_lea_martin WITH NOLOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 2;
+CREATE ROLE
+nova_services=# GRANT nova_diagnostic_temp TO presta_lea_martin;
+GRANT ROLE
+nova_services=# SET password_encryption = 'scram-sha-256';
+SET
+nova_services=# \password presta_lea_martin
+Enter new password for user "presta_lea_martin":
+Enter it again:
+nova_services=# SELECT rolname, split_part(rolpassword, '$', 1) AS type_hachage FROM pg_authid WHERE rolname = 'presta_lea_martin';
+      rolname      | type_hachage
+-------------------+---------------
+ presta_lea_martin | SCRAM-SHA-256
+(1 row)
+
+nova_services=# \du presta_lea_martin
+           List of roles
+     Role name     |  Attributes
+-------------------+---------------
+ presta_lea_martin | Cannot login +
+                   | 2 connections
+
+nova_services=#
+
+======== ETAPE 8 - Journalisation ciblée et activation pendant dix minutes - 2026-12-04 10:19:40 UTC ========
+nova_services=# ALTER ROLE presta_lea_martin SET log_statement = 'all';
+ALTER ROLE
+nova_services=# DO $$
+nova_services$# BEGIN
+nova_services$#     EXECUTE format('ALTER ROLE presta_lea_martin LOGIN VALID UNTIL %L',
+nova_services$#                    clock_timestamp() + interval '10 minutes');
+nova_services$# END
+nova_services$# $$;
+DO
+nova_services=# SELECT rolname, rolcanlogin, rolconnlimit, rolvaliduntil, clock_timestamp() AS heure_serveur FROM pg_roles WHERE rolname = 'presta_lea_martin';
+      rolname      | rolcanlogin | rolconnlimit |         rolvaliduntil         |         heure_serveur
+-------------------+-------------+--------------+-------------------------------+-------------------------------
+ presta_lea_martin | t           |            2 | 2026-12-04 10:29:42.381162+00 | 2026-12-04 10:19:44.399706+00
+(1 row)
+
+nova_services=#
+
+======== ETAPE 11 - Observation de la session - 2026-12-04 10:21:09 UTC ========
+nova_services=# SELECT pid, usename, application_name, client_addr, backend_start, state FROM pg_stat_activity WHERE usename = 'presta_lea_martin';
+ pid |      usename      |  application_name  | client_addr |         backend_start         | state
+-----+-------------------+--------------------+-------------+-------------------------------+-------
+ 668 | presta_lea_martin | tp11_prestataire_a | 172.18.0.2  | 2026-12-04 10:20:39.131463+00 | idle
+(1 row)
+
+nova_services=#
+
+======== ETAPE 12 - Échéance ramenée à deux minutes - 2026-12-04 10:21:54 UTC ========
+nova_services=# DO $$
+nova_services$# BEGIN
+nova_services$#     EXECUTE format('ALTER ROLE presta_lea_martin VALID UNTIL %L',
+nova_services$#                    clock_timestamp() + interval '2 minutes');
+nova_services$# END
+;nova_services$# $$;
+DO
+nova_services=# SELECT clock_timestamp() AS maintenant, rolvaliduntil AS expiration, rolvaliduntil - clock_timestamp() AS temps_restant FROM pg_roles WHERE rolname = 'presta_lea_martin';
+          maintenant           |          expiration           |  temps_restant
+-------------------------------+-------------------------------+-----------------
+ 2026-12-04 10:21:57.071551+00 | 2026-12-04 10:23:55.035522+00 | 00:01:57.963964
+(1 row)
+
+nova_services=#
+
+======== ETAPE 12 - Contrôle de l'échéance - 2026-12-04 10:24:14 UTC ========
+nova_services=# SELECT clock_timestamp() AS maintenant, rolvaliduntil, clock_timestamp() > rolvaliduntil AS mot_de_passe_expire FROM pg_roles WHERE rolname = 'presta_lea_martin';
+         maintenant          |         rolvaliduntil         | mot_de_passe_expire
+-----------------------------+-------------------------------+---------------------
+ 2026-12-04 10:24:15.4377+00 | 2026-12-04 10:23:55.035522+00 | t
+(1 row)
+
+nova_services=#
+
+======== ETAPE 13.1 - Désactivation des nouvelles connexions - 2026-12-04 10:25:22 UTC ========
+nova_services=# ALTER ROLE presta_lea_martin NOLOGIN PASSWORD NULL;
+ALTER ROLE
+nova_services=# SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname = 'presta_lea_martin';
+      rolname      | rolcanlogin
+-------------------+-------------
+ presta_lea_martin | f
+(1 row)
+
+nova_services=#
+
+======== ETAPE 13.2 - Fermeture explicite des sessions - 2026-12-04 10:26:00 UTC ========
+nova_services=# SELECT pid, datname, usename, application_name, state FROM pg_stat_activity WHERE usename = 'presta_lea_martin';
+ pid |    datname    |      usename      |  application_name  | state
+-----+---------------+-------------------+--------------------+-------
+ 668 | nova_services | presta_lea_martin | tp11_prestataire_a | idle
+(1 row)
+
+nova_services=# SELECT pid, pg_terminate_backend(pid, 5000) AS session_terminee FROM pg_stat_activity WHERE usename = 'presta_lea_martin' AND pid <> pg_backend_pid();
+ pid | session_terminee
+-----+------------------
+ 668 | t
+(1 row)
+
+nova_services=#
+
+======== ETAPE 14 - Retrait des permissions et contrôle de clôture - 2026-12-04 10:26:38 UTC ========
+nova_services=# REVOKE nova_diagnostic_temp FROM presta_lea_martin;
+REVOKE ROLE
+nova_services=# SELECT rolname, rolcanlogin, pg_has_role(rolname, 'nova_diagnostic_temp', 'MEMBER') AS membre_diagnostic FROM pg_roles WHERE rolname = 'presta_lea_martin';
+      rolname      | rolcanlogin | membre_diagnostic
+-------------------+-------------+-------------------
+ presta_lea_martin | f           | f
+(1 row)
+
+nova_services=# SELECT has_table_privilege('presta_lea_martin', 'diagnostic_prestataire.etat_tables', 'SELECT') AS lecture_vue_autorisee;
+ lecture_vue_autorisee
+-----------------------
+ f
+(1 row)
+
+nova_services=# SELECT count(*) AS sessions_restantes FROM pg_stat_activity WHERE usename = 'presta_lea_martin';
+ sessions_restantes
+--------------------
+                  0
+(1 row)
+
+nova_services=# SELECT clock_timestamp() AS heure_cloture;
+         heure_cloture
+-------------------------------
+ 2026-12-04 10:26:45.626107+00
+(1 row)
+
+nova_services=#
+
+======== ETAPE 16 - Vérifications puis suppression du compte - 2026-12-04 10:27:23 UTC ========
+nova_services=# SELECT c.relname FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner WHERE r.rolname = 'presta_lea_martin';
+ relname
+---------
+(0 rows)
+
+nova_services=# SELECT d.datname, s.classid::regclass AS catalogue, s.deptype FROM pg_shdepend s JOIN pg_roles r ON r.oid = s.refobjid LEFT JOIN pg_database d ON d.oid = s.dbid WHERE r.rolname = 'presta_lea_martin';
+ datname | catalogue | deptype
+---------+-----------+---------
+(0 rows)
+
+nova_services=# SELECT roleid::regrole AS role_parent, member::regrole AS membre FROM pg_auth_members WHERE roleid = 'presta_lea_martin'::regrole OR member = 'presta_lea_martin'::regrole;
+ role_parent | membre
+-------------+--------
+(0 rows)
+
+nova_services=# DROP ROLE presta_lea_martin;
+DROP ROLE
+nova_services=# SELECT count(*) AS compte_restant FROM pg_roles WHERE rolname = 'presta_lea_martin';
+ compte_restant
+----------------
+              0
+(1 row)
+
+nova_services=#

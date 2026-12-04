@@ -1,0 +1,18 @@
+
+======== ETAPE 9 - PRESTATAIRE B : mauvais mot de passe - 2026-12-04 10:20:11 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -U presta_lea_martin -d nova_services -W
+Password:
+psql: error: connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "presta_lea_martin"
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 12.1 - PRESTATAIRE B : bon mot de passe après expiration - 2026-12-04 10:24:16 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -U presta_lea_martin -d nova_services -W
+Password:
+psql: error: connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "presta_lea_martin"
+vagrant@nova:~/nova-services-db$
+
+======== ETAPE 14 - PRESTATAIRE B : nouvelle connexion après clôture - 2026-12-04 10:26:47 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -U presta_lea_martin -d nova_services -W
+Password:
+psql: error: connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "presta_lea_martin"
+vagrant@nova:~/nova-services-db$

@@ -1,0 +1,14 @@
+
+======== ETAPE 11 - Journaux PostgreSQL - 2026-12-04 10:21:11 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose logs --no-log-prefix --since=10m postgres | grep -E 'presta_lea_martin|statement:|ERROR:'
+2026-12-04 10:20:14.593 UTC [614] FATAL:  password authentication failed for user "presta_lea_martin"
+2026-12-04 10:20:42.158 UTC [668] LOG:  statement: SET application_name = 'tp11_prestataire_a';
+2026-12-04 10:20:43.691 UTC [668] LOG:  statement: SELECT session_user, current_user, current_database(), pg_backend_pid(), clock_timestamp();
+2026-12-04 10:20:45.226 UTC [668] LOG:  statement: SELECT * FROM diagnostic_prestataire.etat_tables;
+2026-12-04 10:20:46.759 UTC [668] LOG:  statement: SELECT * FROM ventes.clients LIMIT 1;
+2026-12-04 10:20:46.759 UTC [668] ERROR:  permission denied for schema ventes at character 15
+2026-12-04 10:20:48.290 UTC [668] LOG:  statement: UPDATE ventes.produits SET stock = stock WHERE false;
+2026-12-04 10:20:48.290 UTC [668] ERROR:  permission denied for schema ventes at character 8
+2026-12-04 10:20:49.824 UTC [668] LOG:  statement: CREATE TABLE diagnostic_prestataire.test_intervention (id integer);
+2026-12-04 10:20:49.824 UTC [668] ERROR:  permission denied for schema diagnostic_prestataire at character 14
+vagrant@nova:~/nova-services-db$
