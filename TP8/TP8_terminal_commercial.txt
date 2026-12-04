@@ -1,0 +1,198 @@
+
+======== ETAPE 8 - Alice avant la RLS sur les clients - 2026-12-04 11:13:12 UTC ========
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -d nova_services -W -U rls_alice_bordeaux
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SELECT session_user, current_user, current_database();
+    session_user    |    current_user    | current_database
+--------------------+--------------------+------------------
+ rls_alice_bordeaux | rls_alice_bordeaux | nova_services
+(1 row)
+
+nova_services=> SELECT * FROM atelier_rls.affectations;
+    utilisateur     | agence_id
+--------------------+-----------
+ rls_alice_bordeaux |         1
+(1 row)
+
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |        nom
+----+-----------+-------------------
+  1 |         1 | Client Bordeaux A
+  2 |         1 | Client Bordeaux B
+  3 |         2 | Client Lyon A
+  4 |         2 | Client Lyon B
+  5 |         3 | Client Paris A
+  6 |         3 | Client Paris B
+(6 rows)
+
+nova_services=>
+
+======== ETAPE 9 - Alice après activation, sans politique - 2026-12-04 11:13:44 UTC ========
+nova_services=> SELECT * FROM atelier_rls.clients;
+ id | agence_id | nom | email
+----+-----------+-----+-------
+(0 rows)
+
+nova_services=>
+
+======== ETAPE 11.1 - Lecture avec Alice (Bordeaux) - 2026-12-04 11:14:41 UTC ========
+nova_services=> SELECT current_user;
+    current_user
+--------------------
+ rls_alice_bordeaux
+(1 row)
+
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |        nom
+----+-----------+-------------------
+  1 |         1 | Client Bordeaux A
+  2 |         1 | Client Bordeaux B
+(2 rows)
+
+nova_services=> SELECT * FROM atelier_rls.clients WHERE agence_id = 2;
+ id | agence_id | nom | email
+----+-----------+-----+-------
+(0 rows)
+
+nova_services=> SELECT * FROM atelier_rls.clients WHERE true;
+ id | agence_id |        nom        |          email
+----+-----------+-------------------+-------------------------
+  1 |         1 | Client Bordeaux A | bordeaux.a@example.test
+  2 |         1 | Client Bordeaux B | bordeaux.b@example.test
+(2 rows)
+
+nova_services=>
+
+======== ETAPE 11.2 - Lecture avec Bob (Lyon) - 2026-12-04 11:15:05 UTC ========
+nova_services=> \q
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -d nova_services -W -U rls_bob_lyon
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SELECT current_user;
+ current_user
+--------------
+ rls_bob_lyon
+(1 row)
+
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |      nom
+----+-----------+---------------
+  3 |         2 | Client Lyon A
+  4 |         2 | Client Lyon B
+(2 rows)
+
+nova_services=>
+
+======== ETAPE 11.3 - Lecture avec Chloé (Paris) - 2026-12-04 11:15:35 UTC ========
+nova_services=> \q
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -d nova_services -W -U rls_chloe_paris
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SELECT current_user;
+  current_user
+-----------------
+ rls_chloe_paris
+(1 row)
+
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |      nom
+----+-----------+----------------
+  5 |         3 | Client Paris A
+  6 |         3 | Client Paris B
+(2 rows)
+
+nova_services=>
+
+======== ETAPE 12 - Insertions avec Alice - 2026-12-04 11:16:15 UTC ========
+nova_services=> \q
+vagrant@nova:~/nova-services-db$ docker compose exec postgres psql -X -h postgres -d nova_services -W -U rls_alice_bordeaux
+Password:
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+nova_services=> SELECT current_user;
+    current_user
+--------------------
+ rls_alice_bordeaux
+(1 row)
+
+nova_services=> INSERT INTO atelier_rls.clients (agence_id, nom, email) VALUES (1, 'Nouveau client Bordeaux', 'nouveau.bordeaux@example.test') RETURNING id, agence_id, nom;
+ id | agence_id |           nom
+----+-----------+-------------------------
+  7 |         1 | Nouveau client Bordeaux
+(1 row)
+
+INSERT 0 1
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |           nom
+----+-----------+-------------------------
+  1 |         1 | Client Bordeaux A
+  2 |         1 | Client Bordeaux B
+  7 |         1 | Nouveau client Bordeaux
+(3 rows)
+
+nova_services=> INSERT INTO atelier_rls.clients (agence_id, nom, email) VALUES (2, 'Client interdit', 'interdit@example.test');
+ERROR:  new row violates row-level security policy for table "clients"
+nova_services=>
+
+======== ETAPE 13 - Modifications et transfert avec Alice - 2026-12-04 11:16:48 UTC ========
+nova_services=> UPDATE atelier_rls.clients SET email = 'contact.bordeaux.a@example.test' WHERE nom = 'Client Bordeaux A' RETURNING id, agence_id, nom, email;
+ id | agence_id |        nom        |              email
+----+-----------+-------------------+---------------------------------
+  1 |         1 | Client Bordeaux A | contact.bordeaux.a@example.test
+(1 row)
+
+UPDATE 1
+nova_services=> UPDATE atelier_rls.clients SET email = 'modification.interdite@example.test' WHERE agence_id = 2 RETURNING id, agence_id, nom;
+ id | agence_id | nom
+----+-----------+-----
+(0 rows)
+
+UPDATE 0
+nova_services=> UPDATE atelier_rls.clients SET agence_id = 2 WHERE nom = 'Client Bordeaux A' RETURNING id, agence_id, nom;
+ERROR:  new row violates row-level security policy for table "clients"
+nova_services=> SELECT agence_id, nom, email FROM atelier_rls.clients WHERE nom = 'Client Bordeaux A';
+ agence_id |        nom        |              email
+-----------+-------------------+---------------------------------
+         1 | Client Bordeaux A | contact.bordeaux.a@example.test
+(1 row)
+
+nova_services=>
+
+======== ETAPE 14 - Alice tente de changer son agence - 2026-12-04 11:17:13 UTC ========
+nova_services=> UPDATE atelier_rls.affectations SET agence_id = 2 WHERE utilisateur = current_user;
+ERROR:  permission denied for table affectations
+nova_services=> SELECT * FROM atelier_rls.affectations;
+    utilisateur     | agence_id
+--------------------+-----------
+ rls_alice_bordeaux |         1
+(1 row)
+
+nova_services=>
+
+======== ETAPE 16 - Bonus : Alice sans affectation - 2026-12-04 11:18:00 UTC ========
+nova_services=> SELECT * FROM atelier_rls.clients;
+ id | agence_id | nom | email
+----+-----------+-----+-------
+(0 rows)
+
+nova_services=> INSERT INTO atelier_rls.clients (agence_id, nom, email) VALUES (1, 'Client sans affectation', 'sans.affectation@example.test');ERROR:  new row violates row-level security policy for table "clients"
+nova_services=>
+
+======== ETAPE 16 - Bonus : Alice après restauration - 2026-12-04 11:18:38 UTC ========
+nova_services=> SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |           nom
+----+-----------+-------------------------
+  1 |         1 | Client Bordeaux A
+  2 |         1 | Client Bordeaux B
+  7 |         1 | Nouveau client Bordeaux
+(3 rows)
+
+nova_services=>

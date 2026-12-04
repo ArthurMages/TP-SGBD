@@ -8,6 +8,7 @@
 !/TP4/
 !/TP5/
 !/TP7/
+!/TP8/
 
 # Jamais de secrets ni de sauvegardes
 .env

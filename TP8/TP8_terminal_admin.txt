@@ -1,0 +1,229 @@
+
+======== ETAPE 4 - Schéma et tables de l'atelier - 2026-12-04 11:10:36 UTC ========
+nova_services=# SELECT current_database(), current_user;
+ current_database | current_user
+------------------+--------------
+ nova_services    | nova_admin
+(1 row)
+
+nova_services=# \set AUTOCOMMIT on
+nova_services=# CREATE SCHEMA atelier_rls AUTHORIZATION nova_admin;
+CREATE SCHEMA
+nova_services=# REVOKE ALL ON SCHEMA atelier_rls FROM PUBLIC;
+REVOKE
+nova_services=# CREATE TABLE atelier_rls.agences (id integer PRIMARY KEY, nom varchar(100) NOT NULL UNIQUE);
+CREATE TABLE
+nova_services=# INSERT INTO atelier_rls.agences (id, nom) VALUES (1, 'Bordeaux'), (2, 'Lyon'), (3, 'Paris');
+INSERT 0 3
+nova_services=# CREATE TABLE atelier_rls.clients (id bigserial PRIMARY KEY, agence_id integer NOT NULL REFERENCES atelier_rls.agences(id), nom varchar(100) NOT NULL, email varchar(150) NOT NULL);
+CREATE TABLE
+nova_services=# INSERT INTO atelier_rls.clients (agence_id, nom, email) VALUES (1, 'Client Bordeaux A', 'bordeaux.a@example.test'), (1, 'Client Bordeaux B', 'bordeaux.b@example.test'), (2, 'Client Lyon A', 'lyon.a@example.test'), (2, 'Client Lyon B', 'lyon.b@example.test'), (3, 'Client Paris A', 'paris.a@example.test'), (3, 'Client Paris B', 'paris.b@example.test');
+INSERT 0 6
+nova_services=# CREATE TABLE atelier_rls.affectations (utilisateur name PRIMARY KEY, agence_id integer NOT NULL REFERENCES atelier_rls.agences(id));
+CREATE TABLE
+nova_services=#
+
+======== ETAPE 4 - Vérification des données - 2026-12-04 11:11:08 UTC ========
+nova_services=# SELECT c.id, a.nom AS agence, c.nom, c.email FROM atelier_rls.clients AS c JOIN atelier_rls.agences AS a ON a.id = c.agence_id ORDER BY c.id;
+ id |  agence  |        nom        |          email
+----+----------+-------------------+-------------------------
+  1 | Bordeaux | Client Bordeaux A | bordeaux.a@example.test
+  2 | Bordeaux | Client Bordeaux B | bordeaux.b@example.test
+  3 | Lyon     | Client Lyon A     | lyon.a@example.test
+  4 | Lyon     | Client Lyon B     | lyon.b@example.test
+  5 | Paris    | Client Paris A    | paris.a@example.test
+  6 | Paris    | Client Paris B    | paris.b@example.test
+(6 rows)
+
+nova_services=#
+
+======== ETAPE 5 - Comptes des commerciaux - 2026-12-04 11:11:28 UTC ========
+nova_services=# CREATE ROLE rls_commercial NOLOGIN;
+CREATE ROLE
+nova_services=# CREATE ROLE rls_alice_bordeaux WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE
+nova_services=# CREATE ROLE rls_bob_lyon WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE
+nova_services=# CREATE ROLE rls_chloe_paris WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE
+nova_services=# \password rls_alice_bordeaux
+Enter new password for user "rls_alice_bordeaux":
+Enter it again:
+nova_services=# \password rls_bob_lyon
+Enter new password for user "rls_bob_lyon":
+Enter it again:
+nova_services=# \password rls_chloe_paris
+Enter new password for user "rls_chloe_paris":
+Enter it again:
+nova_services=# GRANT rls_commercial TO rls_alice_bordeaux, rls_bob_lyon, rls_chloe_paris;
+GRANT ROLE
+nova_services=# INSERT INTO atelier_rls.affectations (utilisateur, agence_id) VALUES ('rls_alice_bordeaux', 1), ('rls_bob_lyon', 2), ('rls_chloe_paris', 3);
+INSERT 0 3
+nova_services=# SELECT f.utilisateur, a.nom AS agence FROM atelier_rls.affectations f JOIN atelier_rls.agences a ON a.id = f.agence_id ORDER BY a.id;
+    utilisateur     |  agence
+--------------------+----------
+ rls_alice_bordeaux | Bordeaux
+ rls_bob_lyon       | Lyon
+ rls_chloe_paris    | Paris
+(3 rows)
+
+nova_services=#
+
+======== ETAPES 6 et 7 - Permissions classiques et RLS des affectations - 2026-12-04 11:12:30 UTC ========
+nova_services=# REVOKE ALL ON ALL TABLES IN SCHEMA atelier_rls FROM PUBLIC;
+REVOKE
+nova_services=# REVOKE ALL ON ALL SEQUENCES IN SCHEMA atelier_rls FROM PUBLIC;
+REVOKE
+nova_services=# GRANT CONNECT ON DATABASE nova_services TO rls_commercial;
+GRANT
+nova_services=# GRANT USAGE ON SCHEMA atelier_rls TO rls_commercial;
+GRANT
+nova_services=# GRANT SELECT ON atelier_rls.agences TO rls_commercial;
+GRANT
+nova_services=# GRANT SELECT ON atelier_rls.affectations TO rls_commercial;
+GRANT
+nova_services=# GRANT SELECT, INSERT, UPDATE ON atelier_rls.clients TO rls_commercial;
+GRANT
+nova_services=# GRANT USAGE ON SEQUENCE atelier_rls.clients_id_seq TO rls_commercial;
+GRANT
+nova_services=# ALTER TABLE atelier_rls.affectations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE
+nova_services=# CREATE POLICY affectation_personnelle ON atelier_rls.affectations FOR SELECT TO rls_commercial USING (utilisateur = current_user);
+CREATE POLICY
+nova_services=#
+
+======== ETAPE 9 - Activation de la RLS sur les clients - 2026-12-04 11:13:42 UTC ========
+nova_services=# ALTER TABLE atelier_rls.clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE
+nova_services=#
+
+======== ETAPE 10 - Politiques de lecture, d'insertion et de modification - 2026-12-04 11:14:16 UTC ========
+nova_services=# CREATE POLICY clients_lecture_agence ON atelier_rls.clients FOR SELECT TO rls_commercial USING (EXISTS (SELECT 1 FROM atelier_rls.affectations AS a WHERE a.utilisateur = current_user AND a.agence_id = clients.agence_id));
+CREATE POLICY
+nova_services=# CREATE POLICY clients_insertion_agence ON atelier_rls.clients FOR INSERT TO rls_commercial WITH CHECK (EXISTS (SELECT 1 FROM atelier_rls.affectations AS a WHERE a.utilisateur = current_user AND a.agence_id = clients.agence_id));
+CREATE POLICY
+nova_services=# CREATE POLICY clients_modification_agence ON atelier_rls.clients FOR UPDATE TO rls_commercial USING (EXISTS (SELECT 1 FROM atelier_rls.affectations AS a WHERE a.utilisateur = current_user AND a.agence_id = clients.agence_id)) WITH CHECK (EXISTS (SELECT 1 FROM atelier_rls.affectations AS a WHERE a.utilisateur = current_user AND a.agence_id = clients.agence_id));
+CREATE POLICY
+nova_services=# \d atelier_rls.clients
+                                         Table "atelier_rls.clients"
+  Column   |          Type          | Collation | Nullable |                     Default
+-----------+------------------------+-----------+----------+-------------------------------------------------
+ id        | bigint                 |           | not null | nextval('atelier_rls.clients_id_seq'::regclass)
+ agence_id | integer                |           | not null |
+ nom       | character varying(100) |           | not null |
+ email     | character varying(150) |           | not null |
+Indexes:
+    "clients_pkey" PRIMARY KEY, btree (id)
+Foreign-key constraints:
+    "clients_agence_id_fkey" FOREIGN KEY (agence_id) REFERENCES atelier_rls.agences(id)
+Policies:
+    POLICY "clients_insertion_agence" FOR INSERT
+      TO rls_commercial
+      WITH CHECK ((EXISTS ( SELECT 1
+   FROM atelier_rls.affectations a
+  WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id)))))
+    POLICY "clients_lecture_agence" FOR SELECT
+      TO rls_commercial
+      USING ((EXISTS ( SELECT 1
+   FROM atelier_rls.affectations a
+  WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id)))))
+    POLICY "clients_modification_agence" FOR UPDATE
+      TO rls_commercial
+      USING ((EXISTS ( SELECT 1
+   FROM atelier_rls.affectations a
+  WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id)))))
+      WITH CHECK ((EXISTS ( SELECT 1
+   FROM atelier_rls.affectations a
+  WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id)))))
+
+nova_services=#
+
+======== ETAPE 15 - Comptes privilégiés - 2026-12-04 11:17:35 UTC ========
+nova_services=# SELECT id, agence_id, nom FROM atelier_rls.clients ORDER BY id;
+ id | agence_id |           nom
+----+-----------+-------------------------
+  1 |         1 | Client Bordeaux A
+  2 |         1 | Client Bordeaux B
+  3 |         2 | Client Lyon A
+  4 |         2 | Client Lyon B
+  5 |         3 | Client Paris A
+  6 |         3 | Client Paris B
+  7 |         1 | Nouveau client Bordeaux
+(7 rows)
+
+nova_services=# SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname IN ('nova_admin', 'rls_alice_bordeaux', 'rls_bob_lyon', 'rls_chloe_paris') ORDER BY rolname;
+      rolname       | rolsuper | rolbypassrls
+--------------------+----------+--------------
+ nova_admin         | t        | t
+ rls_alice_bordeaux | f        | f
+ rls_bob_lyon       | f        | f
+ rls_chloe_paris    | f        | f
+(4 rows)
+
+nova_services=# SELECT c.relname AS table_nom, pg_get_userbyid(c.relowner) AS proprietaire, c.relrowsecurity AS rls_active, c.relforcerowsecurity AS rls_forcee FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace WHERE n.nspname = 'atelier_rls' AND c.relname IN ('clients', 'affectations');
+  table_nom   | proprietaire | rls_active | rls_forcee
+--------------+--------------+------------+------------
+ affectations | nova_admin   | t          | f
+ clients      | nova_admin   | t          | f
+(2 rows)
+
+nova_services=#
+
+======== ETAPE 16 - Bonus : retrait de l'affectation d'Alice - 2026-12-04 11:17:58 UTC ========
+nova_services=# DELETE FROM atelier_rls.affectations WHERE utilisateur = 'rls_alice_bordeaux';
+DELETE 1
+nova_services=#
+
+======== ETAPE 16 - Bonus : affectation restaurée - 2026-12-04 11:18:35 UTC ========
+nova_services=# INSERT INTO atelier_rls.affectations (utilisateur, agence_id) VALUES ('rls_alice_bordeaux', 1);
+INSERT 0 1
+nova_services=#
+
+======== ETAPE 17 - Contrôle des politiques - 2026-12-04 11:19:07 UTC ========
+nova_services=# \x on
+Expanded display is on.
+nova_services=# SELECT schemaname, tablename, policyname, roles, cmd, qual AS condition_using, with_check AS condition_with_check FROM pg_policies WHERE schemaname = 'atelier_rls' ORDER BY tablename, policyname;
+-[ RECORD 1 ]--------+---------------------------------------------------------------------------------
+schemaname           | atelier_rls
+tablename            | affectations
+policyname           | affectation_personnelle
+roles                | {rls_commercial}
+cmd                  | SELECT
+condition_using      | (utilisateur = CURRENT_USER)
+condition_with_check |
+-[ RECORD 2 ]--------+---------------------------------------------------------------------------------
+schemaname           | atelier_rls
+tablename            | clients
+policyname           | clients_insertion_agence
+roles                | {rls_commercial}
+cmd                  | INSERT
+condition_using      |
+condition_with_check | (EXISTS ( SELECT 1                                                              +
+                     |    FROM atelier_rls.affectations a                                              +
+                     |   WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id))))
+-[ RECORD 3 ]--------+---------------------------------------------------------------------------------
+schemaname           | atelier_rls
+tablename            | clients
+policyname           | clients_lecture_agence
+roles                | {rls_commercial}
+cmd                  | SELECT
+condition_using      | (EXISTS ( SELECT 1                                                              +
+                     |    FROM atelier_rls.affectations a                                              +
+                     |   WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id))))
+condition_with_check |
+-[ RECORD 4 ]--------+---------------------------------------------------------------------------------
+schemaname           | atelier_rls
+tablename            | clients
+policyname           | clients_modification_agence
+roles                | {rls_commercial}
+cmd                  | UPDATE
+condition_using      | (EXISTS ( SELECT 1                                                              +
+                     |    FROM atelier_rls.affectations a                                              +
+                     |   WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id))))
+condition_with_check | (EXISTS ( SELECT 1                                                              +
+                     |    FROM atelier_rls.affectations a                                              +
+                     |   WHERE ((a.utilisateur = CURRENT_USER) AND (a.agence_id = clients.agence_id))))
+
+nova_services=# \x off
+Expanded display is off.
+nova_services=#
